@@ -44,13 +44,7 @@
         "default": "Ctrl+Shift+A",
         "mac": "Command+Shift+A"
       },
-      "description": "Toggle STUDY GUIDE ON/OFF (deactivating clears temporary session data)"
-    },
-    "toggle-assistant": {
-      "suggested_key": {
-        "default": "Alt+Shift+S"
-      },
-      "description": "Show or hide the STUDY GUIDE floating assistant (when enabled)"
+      "description": "Toggle STUDY GUIDE ON/OFF (OFF removes assistant UI and clears temporary session data)"
     }
   },
   "content_security_policy": {

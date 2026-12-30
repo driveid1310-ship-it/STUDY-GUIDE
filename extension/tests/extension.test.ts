@@ -34,10 +34,10 @@ describe('STUDY GUIDE Extension — Manifest V3 & Permissions', () => {
     expect(manifest.permissions).not.toContain('webRequest');
   });
 
-  it('registers Ctrl+Shift+A as the single primary ON/OFF toggle shortcut', () => {
+  it('registers Ctrl+Shift+A as the sole global keyboard command', () => {
+    expect(Object.keys(manifest.commands)).toEqual(['toggle-study-guide']);
     expect(manifest.commands['toggle-study-guide'].suggested_key.default).toBe('Ctrl+Shift+A');
     expect(manifest.commands['toggle-study-guide'].suggested_key.mac).toBe('Command+Shift+A');
-    expect(manifest.commands['toggle-assistant'].suggested_key.default).toBe('Alt+Shift+S');
   });
 });
 
@@ -149,12 +149,12 @@ describe('STUDY GUIDE Extension — No-History Storage Sanitization', () => {
       mode: 'code',
       provider: 'anthropic',
       enabled: false,
-      emergencyBacktickEnabled: false,
     });
     expect('question' in clean).toBe(false);
     expect('answer' in clean).toBe(false);
     expect('image' in clean).toBe(false);
     expect('history' in clean).toBe(false);
+    expect('emergencyBacktickEnabled' in clean).toBe(false);
   });
 
   it('rejects invalid modes or providers', () => {
@@ -169,7 +169,6 @@ describe('STUDY GUIDE Extension — No-History Storage Sanitization', () => {
     const defs = getDefaultPreferences();
     expect(defs.mode).toBe('mcq');
     expect(defs.enabled).toBe(true);
-    expect(defs.emergencyBacktickEnabled).toBe(true);
     expect(defs.clientId).toMatch(/^sg_[a-f0-9]{24}$/);
   });
 });

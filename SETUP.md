@@ -75,14 +75,12 @@ npm run typecheck
 npm test
 ```
 
-## Keyboard Shortcuts
+## Keyboard Shortcut
 
-- **Toggle Study Guide ON/OFF (single primary shortcut):** `Ctrl+Shift+A` (`Command+Shift+A` on macOS)
-  - ON → OFF: closes floating assistant, cancels pending requests, clears temporary data, sets popup to OFF.
-  - OFF → ON: starts a fresh empty session (never restores old questions/answers).
+- **Toggle Study Guide ON/OFF (sole global shortcut):** `Ctrl+Shift+A` (`Command+Shift+A` on macOS)
+  - ON → OFF: removes floating assistant UI, stops accepting requests, aborts pending requests, clears temporary data, sets popup to OFF.
+  - OFF → ON: starts a completely fresh empty session (never restores old questions/answers/images).
   - *Chrome conflict note:* Some Chrome builds assign `Ctrl+Shift+A` to Tab Search. If Chrome intercepts it, reassign it at `chrome://extensions/shortcuts`.
-- **Show / hide floating assistant (when ON):** `Alt+Shift+S`
-- **Optional in-page deactivation outside text inputs:** `` ` `` (backtick)
 - **Browser page restrictions:** Chrome extensions cannot inject shortcuts or floating UI into restricted pages such as `chrome://`, `chrome-extension://`, or the Chrome Web Store.
 
 ## Live AI Provider Verification Procedure

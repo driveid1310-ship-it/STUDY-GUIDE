@@ -14,7 +14,7 @@ STUDY GUIDE does **not** maintain:
 
 | Location | Data Stored | Purpose |
 | --- | --- | --- |
-| `chrome.storage.local` | `mode`, `backendUrl`, `provider`, `emergencyBacktickEnabled`, `sessionActive`, random `clientId`, optional `byokKey` | User preferences & anonymous rate limiting |
+| `chrome.storage.local` | `mode`, `backendUrl`, `provider`, `enabled`, random `clientId`, optional `byokKey` | User preferences & anonymous rate limiting |
 | Backend memory (ephemeral) | SHA-256 hashed client key + integer burst/daily request counters | Rate limiting and daily quotas |
 
 `src/shared/storage.ts` enforces a strict `STORAGE_ALLOWLIST` so question text, AI responses, and image payloads cannot be saved to browser storage.

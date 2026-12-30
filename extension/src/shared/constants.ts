@@ -49,7 +49,6 @@ export const STORAGE_ALLOWLIST = new Set<string>([
   'backendUrl',
   'provider',
   'byokKey',
-  'emergencyBacktickEnabled',
   'enabled',
   'clientId',
 ]);

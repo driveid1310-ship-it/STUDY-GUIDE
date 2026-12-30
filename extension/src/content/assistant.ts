@@ -1,7 +1,7 @@
 import { MODES } from '../shared/constants';
 import { parseResponseSegments, tokenizeCode } from '../shared/markdown';
 import type { SessionState, SolveResponse, StudyMode } from '../shared/types';
-import { extractSelectedText, isEditableTarget } from './selection';
+import { extractSelectedText } from './selection';
 
 declare const __STUDY_GUIDE_ASSISTANT_CSS__: string;
 
@@ -21,15 +21,12 @@ export class FloatingAssistant {
 
   private mode: StudyMode = 'mcq';
   private minimized = false;
-  private emergencyBacktickEnabled = true;
   private enabled = true;
   private sessionVersion = 1;
   private isLoading = false;
-  private keydownHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor() {
     this.syncPreferences();
-    this.bindGlobalBacktick();
   }
 
   private async syncPreferences(): Promise<void> {
@@ -37,7 +34,6 @@ export class FloatingAssistant {
       const res = await chrome.runtime.sendMessage({ type: 'GET_PREFERENCES' });
       if (res?.ok && res.preferences) {
         this.mode = res.preferences.mode;
-        this.emergencyBacktickEnabled = Boolean(res.preferences.emergencyBacktickEnabled);
         this.enabled = Boolean(res.preferences.enabled);
       }
       if (res?.ok && res.state) {
@@ -56,26 +52,6 @@ export class FloatingAssistant {
       this.clearTransientData();
       this.destroyPanel();
     }
-  }
-
-  private bindGlobalBacktick(): void {
-    this.keydownHandler = (e: KeyboardEvent) => {
-      if (!this.emergencyBacktickEnabled) return;
-      if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey) return;
-      // Never intercept normal typing inside inputs, textareas, contenteditable, or Google Docs editor
-      if (isEditableTarget(e.target)) return;
-      // Also ignore if focus is inside our own shadow DOM textarea
-      const path = e.composedPath?.() ?? [];
-      if (path.some((el) => el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement)) {
-        return;
-      }
-      if (this.host) {
-        e.preventDefault();
-        e.stopPropagation();
-        this.triggerEmergencyClose();
-      }
-    };
-    window.addEventListener('keydown', this.keydownHandler, true);
   }
 
   public triggerEmergencyClose(): void {
@@ -290,8 +266,8 @@ export class FloatingAssistant {
 
     const panicBtn = document.createElement('button');
     panicBtn.className = 'sg-util-btn';
-    panicBtn.title = 'Emergency Close (also: ` key outside inputs or Alt+Shift+E)';
-    panicBtn.textContent = 'Panic';
+    panicBtn.title = 'Turn Study Guide OFF and clear session (Ctrl+Shift+A)';
+    panicBtn.textContent = 'OFF';
     panicBtn.addEventListener('click', () => this.triggerEmergencyClose());
 
     actionRow.append(askBtn, panicBtn);

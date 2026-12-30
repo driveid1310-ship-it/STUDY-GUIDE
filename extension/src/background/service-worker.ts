@@ -105,16 +105,6 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'toggle-study-guide') {
     await sessionManager.toggle();
-    return;
-  }
-
-  if (command === 'toggle-assistant') {
-    const state = await sessionManager.hydrate();
-    if (!state.enabled) {
-      // Do not open the assistant while Study Guide is OFF
-      return;
-    }
-    await sendToCurrentTab({ type: 'TOGGLE_ASSISTANT' });
   }
 });
 

@@ -187,44 +187,25 @@ export function Options() {
       </section>
 
       <section className="sg-card">
-        <h2>Keyboard Toggle & Shortcuts</h2>
+        <h2>Keyboard Toggle</h2>
         <p className="sg-note">
-          STUDY GUIDE uses one primary global Chrome shortcut to toggle the extension ON and OFF
-          (customizable at <code>chrome://extensions/shortcuts</code>):
+          STUDY GUIDE registers <strong>one</strong> global Chrome shortcut to toggle the entire
+          extension ON and OFF (customizable at <code>chrome://extensions/shortcuts</code>):
         </p>
         <ul className="sg-privacy-list">
           <li>
             <strong>Primary ON/OFF toggle:</strong> <span className="sg-kbd">Ctrl+Shift+A</span>{' '}
-            (<span className="sg-kbd">Command+Shift+A</span> on macOS). Turning OFF closes the
-            floating assistant, aborts pending requests, clears temporary questions/answers/images,
-            and updates the popup to OFF. Turning ON starts a fresh empty session.
+            (<span className="sg-kbd">Command+Shift+A</span> on macOS). Turning OFF removes the
+            floating assistant UI, stops accepting requests, aborts pending requests, clears
+            temporary questions/answers/images, and updates the popup to OFF. Turning ON starts a
+            completely fresh empty session.
           </li>
           <li>
             <strong>Chrome conflict note:</strong> Some Chrome builds assign{' '}
             <span className="sg-kbd">Ctrl+Shift+A</span> to <em>Tab Search</em>. If Chrome does not
             deliver it to Study Guide, reassign it at <code>chrome://extensions/shortcuts</code>.
           </li>
-          <li>
-            <strong>Floating assistant shortcut:</strong>{' '}
-            <span className="sg-kbd">Alt+Shift+S</span> (when Study Guide is ON).
-          </li>
-          <li>
-            <strong>Optional in-page backtick deactivation:</strong> Pressing{' '}
-            <span className="sg-kbd">`</span> when focus is <em>outside</em> any text input turns
-            Study Guide OFF immediately.
-          </li>
         </ul>
-
-        <label className="sg-toggle">
-          <input
-            type="checkbox"
-            checked={prefs.emergencyBacktickEnabled}
-            onChange={(e) =>
-              setPrefs({ ...prefs, emergencyBacktickEnabled: e.target.checked })
-            }
-          />
-          <span>Enable bare backtick (`) deactivation outside text inputs</span>
-        </label>
 
         {!prefs.enabled && (
           <div className="sg-row">

@@ -104,20 +104,6 @@ export function Popup() {
     };
   }, []);
 
-  // Optional in-page bare backtick shortcut when focus is not inside a text input
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!prefs?.emergencyBacktickEnabled || !enabledRef.current) return;
-      if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey) return;
-      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-      if (tag === 'textarea' || tag === 'input') return;
-      e.preventDefault();
-      void handleSetEnabled(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  });
-
   const handleSetEnabled = async (nextEnabled: boolean) => {
     if (!nextEnabled) {
       clearTransient();

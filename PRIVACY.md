@@ -39,13 +39,14 @@ Question text, answers, image bytes, and API keys are explicitly redacted.
 
 > **Important:** STUDY GUIDE cannot guarantee zero data retention at the third-party AI provider level. Requests transmitted to **Google Gemini**, **Anthropic Claude**, or **OpenAI** are processed under each provider's own API terms, privacy policy, and retention configuration. Review your chosen provider's current API data-handling policy before sending sensitive information.
 
-## Emergency Close
+## Unified ON/OFF Toggle & Session Clearing
 
-Pressing `Alt+Shift+E` (global Chrome command) or `` ` `` (in-page outside text inputs):
-1. Immediately hides and removes the floating assistant UI.
-2. Closes the popup session (when triggered from the popup).
-3. Aborts pending in-flight requests.
-4. Clears temporary question, answer, and image data from memory.
-5. Sets `sessionActive: false`, requiring explicit user reactivation.
+Pressing `Ctrl+Shift+A` (global Chrome command) or clicking the popup **ON/OFF** toggle:
+1. Updates the centralized `SessionStateManager` (`enabled: false`, increments `sessionVersion`).
+2. Immediately removes the floating assistant UI from web pages.
+3. Aborts pending in-flight requests and discards any late response from an earlier `sessionVersion`.
+4. Clears temporary questions, answers, and attached image references from memory.
+5. Updates the popup status and action badge to `OFF`.
+6. Pressing `Ctrl+Shift+A` or toggling **ON** again starts a completely fresh empty session — never restoring previous questions or answers.
 
-Emergency Close does not uninstall the extension and does not claim to hide AI usage from screen-sharing participants or exam monitoring systems.
+Disabling Study Guide turns off its active functionality; it does not uninstall the extension and does not claim to hide AI usage from screen-sharing participants or exam monitoring systems.

@@ -3,8 +3,10 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { solveQuestion } from '../src/shared/api';
 import { parseResponseSegments, tokenizeCode } from '../src/shared/markdown';
+import { SessionStateManager } from '../src/shared/session';
 import { getDefaultPreferences, sanitizePreferencePatch } from '../src/shared/storage';
 import { isGoogleDocsDocument } from '../src/content/selection';
+import type { SessionState } from '../src/shared/types';
 
 const manifestPath = resolve(__dirname, '../public/manifest.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
@@ -32,9 +34,101 @@ describe('STUDY GUIDE Extension — Manifest V3 & Permissions', () => {
     expect(manifest.permissions).not.toContain('webRequest');
   });
 
-  it('registers valid Chrome Commands API shortcuts (no rejected bare backtick)', () => {
+  it('registers Ctrl+Shift+A as the single primary ON/OFF toggle shortcut', () => {
+    expect(manifest.commands['toggle-study-guide'].suggested_key.default).toBe('Ctrl+Shift+A');
+    expect(manifest.commands['toggle-study-guide'].suggested_key.mac).toBe('Command+Shift+A');
     expect(manifest.commands['toggle-assistant'].suggested_key.default).toBe('Alt+Shift+S');
-    expect(manifest.commands['emergency-close'].suggested_key.default).toBe('Alt+Shift+E');
+  });
+});
+
+describe('STUDY GUIDE Extension — SessionStateManager (Ctrl+Shift+A Toggle)', () => {
+  function createHarness(initialEnabled = true, debounceMs = 180) {
+    let persisted = initialEnabled;
+    const onDeactivate = vi.fn();
+    const events: SessionState[] = [];
+
+    const manager = new SessionStateManager(
+      {
+        loadEnabled: async () => persisted,
+        persistEnabled: async (val) => {
+          persisted = val;
+        },
+        onDeactivate,
+        onStateChange: (state) => events.push(state),
+      },
+      debounceMs
+    );
+
+    return {
+      manager,
+      getPersisted: () => persisted,
+      onDeactivate,
+      events,
+    };
+  }
+
+  it('toggles ON -> OFF -> ON, clearing on OFF and creating a fresh sessionVersion on ON', async () => {
+    const h = createHarness(true);
+    const initial = await h.manager.hydrate();
+    expect(initial).toEqual({ enabled: true, sessionVersion: 1 });
+
+    // ON -> OFF
+    const off = await h.manager.toggle(1000);
+    expect(off.changed).toBe(true);
+    expect(off.state.enabled).toBe(false);
+    expect(off.state.sessionVersion).toBe(2);
+    expect(h.getPersisted()).toBe(false);
+    expect(h.onDeactivate).toHaveBeenCalledTimes(1);
+
+    // OFF -> ON (after debounce window)
+    const on = await h.manager.toggle(1250);
+    expect(on.changed).toBe(true);
+    expect(on.state.enabled).toBe(true);
+    expect(on.state.sessionVersion).toBe(3);
+    expect(h.getPersisted()).toBe(true);
+    expect(h.events).toEqual([
+      { enabled: false, sessionVersion: 2 },
+      { enabled: true, sessionVersion: 3 },
+    ]);
+  });
+
+  it('debounces rapid duplicate shortcut presses', async () => {
+    const h = createHarness(true, 200);
+    await h.manager.hydrate();
+
+    const first = await h.manager.toggle(1000);
+    const duplicate = await h.manager.toggle(1050);
+
+    expect(first.changed).toBe(true);
+    expect(first.state.enabled).toBe(false);
+    expect(duplicate.changed).toBe(false);
+    expect(duplicate.state.enabled).toBe(false);
+    expect(h.onDeactivate).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects requests when disabled and discards late responses after OFF -> ON', async () => {
+    const h = createHarness(true);
+    const v1 = (await h.manager.hydrate()).sessionVersion;
+    expect(h.manager.isRequestCurrent(v1)).toBe(true);
+
+    // Turn OFF while request v1 is in flight
+    await h.manager.setEnabled(false);
+    expect(h.manager.isRequestCurrent(v1)).toBe(false);
+
+    // Turn ON to start fresh session
+    await h.manager.setEnabled(true);
+    const vFresh = h.manager.getState().sessionVersion;
+    expect(vFresh).toBeGreaterThan(v1);
+    // Late response from v1 must NOT be accepted into fresh session
+    expect(h.manager.isRequestCurrent(v1)).toBe(false);
+    expect(h.manager.isRequestCurrent(vFresh)).toBe(true);
+  });
+
+  it('survives service worker restart by hydrating persisted enabled state', async () => {
+    const h = createHarness(false);
+    const state = await h.manager.hydrate();
+    expect(state.enabled).toBe(false);
+    expect(h.manager.isRequestCurrent(state.sessionVersion)).toBe(false);
   });
 });
 
@@ -43,6 +137,7 @@ describe('STUDY GUIDE Extension — No-History Storage Sanitization', () => {
     const clean = sanitizePreferencePatch({
       mode: 'code',
       provider: 'anthropic',
+      enabled: false,
       question: 'Should NEVER be persisted',
       answer: 'Should NEVER be persisted',
       image: 'base64-secret-image',
@@ -53,6 +148,7 @@ describe('STUDY GUIDE Extension — No-History Storage Sanitization', () => {
     expect(clean).toEqual({
       mode: 'code',
       provider: 'anthropic',
+      enabled: false,
       emergencyBacktickEnabled: false,
     });
     expect('question' in clean).toBe(false);
@@ -69,10 +165,10 @@ describe('STUDY GUIDE Extension — No-History Storage Sanitization', () => {
     expect(clean).toEqual({});
   });
 
-  it('defaults to MCQ mode and active session', () => {
+  it('defaults to MCQ mode and enabled state', () => {
     const defs = getDefaultPreferences();
     expect(defs.mode).toBe('mcq');
-    expect(defs.sessionActive).toBe(true);
+    expect(defs.enabled).toBe(true);
     expect(defs.emergencyBacktickEnabled).toBe(true);
     expect(defs.clientId).toMatch(/^sg_[a-f0-9]{24}$/);
   });

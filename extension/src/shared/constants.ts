@@ -50,6 +50,6 @@ export const STORAGE_ALLOWLIST = new Set<string>([
   'provider',
   'byokKey',
   'emergencyBacktickEnabled',
-  'sessionActive',
+  'enabled',
   'clientId',
 ]);

@@ -1,6 +1,7 @@
 import { checkBackendHealth, solveQuestion } from '../shared/api';
+import { SessionStateManager } from '../shared/session';
 import { loadPreferences, savePreferences } from '../shared/storage';
-import type { ExtensionMessage } from '../shared/types';
+import type { ExtensionMessage, SessionState } from '../shared/types';
 
 let activeSolveController: AbortController | null = null;
 
@@ -13,18 +14,36 @@ function cancelPendingSolve(): void {
   }
 }
 
-async function broadcastToActiveTabs(message: { type: string; prefillText?: string }): Promise<void> {
+function updateActionBadge(enabled: boolean): void {
+  if (!chrome.action?.setBadgeText) return;
+  if (enabled) {
+    chrome.action.setBadgeText({ text: '' }).catch(() => {});
+  } else {
+    chrome.action.setBadgeBackgroundColor({ color: '#4D252B' }).catch(() => {});
+    chrome.action.setBadgeText({ text: 'OFF' }).catch(() => {});
+  }
+}
+
+async function broadcastSessionState(state: SessionState): Promise<void> {
+  updateActionBadge(state.enabled);
+
+  // Notify open popup / options pages
+  chrome.runtime.sendMessage({ type: 'SESSION_STATE_CHANGED', state }).catch(() => {
+    // Popup or options page may not be open
+  });
+
+  // Notify all active web tabs
   try {
     const tabs = await chrome.tabs.query({});
     for (const tab of tabs) {
       if (tab.id !== undefined && tab.url && /^https?:\/\//.test(tab.url)) {
-        chrome.tabs.sendMessage(tab.id, message).catch(() => {
-          // Content script may not be loaded on restricted or pre-existing tabs
+        chrome.tabs.sendMessage(tab.id, { type: 'SESSION_STATE_CHANGED', state }).catch(() => {
+          // Tab may not have content script loaded yet
         });
       }
     }
   } catch {
-    // Ignore tab broadcast failures
+    // Ignore tab query errors
   }
 }
 
@@ -32,16 +51,29 @@ async function sendToCurrentTab(message: { type: string; prefillText?: string })
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id !== undefined) {
     chrome.tabs.sendMessage(tab.id, message).catch(() => {
-      // Tab may be chrome:// or un-injectable
+      // Restricted page (chrome://, Chrome Web Store, etc.)
     });
   }
 }
 
-async function performEmergencyClose(): Promise<void> {
-  cancelPendingSolve();
-  await savePreferences({ sessionActive: false });
-  await broadcastToActiveTabs({ type: 'EMERGENCY_CLOSE' });
-}
+const sessionManager = new SessionStateManager({
+  async loadEnabled() {
+    const prefs = await loadPreferences();
+    return prefs.enabled;
+  },
+  async persistEnabled(enabled: boolean) {
+    await savePreferences({ enabled });
+  },
+  onDeactivate() {
+    cancelPendingSolve();
+  },
+  onStateChange(state: SessionState) {
+    void broadcastSessionState(state);
+  },
+});
+
+// Keep badge synced after service worker wake-up / restart
+sessionManager.hydrate().then((state) => updateActionBadge(state.enabled)).catch(() => {});
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
@@ -51,13 +83,18 @@ chrome.runtime.onInstalled.addListener(() => {
       contexts: ['selection'],
     });
   });
+  sessionManager.hydrate().then((state) => updateActionBadge(state.enabled)).catch(() => {});
+});
+
+chrome.runtime.onStartup?.addListener(() => {
+  sessionManager.hydrate().then((state) => updateActionBadge(state.enabled)).catch(() => {});
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId !== CONTEXT_MENU_ID || !tab?.id) return;
-  const prefs = await loadPreferences();
-  if (!prefs.sessionActive) {
-    await savePreferences({ sessionActive: true });
+  const state = await sessionManager.hydrate();
+  if (!state.enabled) {
+    await sessionManager.setEnabled(true);
   }
   const selectedText = typeof info.selectionText === 'string' ? info.selectionText.trim() : '';
   chrome.tabs.sendMessage(tab.id, { type: 'OPEN_ASSISTANT', prefillText: selectedText }).catch(() => {
@@ -66,14 +103,15 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
-  if (command === 'emergency-close') {
-    await performEmergencyClose();
+  if (command === 'toggle-study-guide') {
+    await sessionManager.toggle();
     return;
   }
+
   if (command === 'toggle-assistant') {
-    const prefs = await loadPreferences();
-    if (!prefs.sessionActive) {
-      // Respect deactivated state until explicitly reactivated
+    const state = await sessionManager.hydrate();
+    if (!state.enabled) {
+      // Do not open the assistant while Study Guide is OFF
       return;
     }
     await sendToCurrentTab({ type: 'TOGGLE_ASSISTANT' });
@@ -84,15 +122,37 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendRe
   (async () => {
     try {
       switch (message.type) {
+        case 'GET_SESSION_STATE': {
+          const state = await sessionManager.hydrate();
+          sendResponse({ ok: true, state });
+          return;
+        }
+
+        case 'SET_ENABLED': {
+          const state = await sessionManager.setEnabled(message.enabled);
+          sendResponse({ ok: true, state });
+          return;
+        }
+
+        case 'TOGGLE_ENABLED': {
+          const outcome = await sessionManager.toggle();
+          sendResponse({ ok: true, ...outcome });
+          return;
+        }
+
         case 'GET_PREFERENCES': {
           const prefs = await loadPreferences();
-          sendResponse({ ok: true, preferences: prefs });
+          const state = await sessionManager.hydrate();
+          sendResponse({ ok: true, preferences: prefs, state });
           return;
         }
 
         case 'SAVE_PREFERENCES': {
           const prefs = await savePreferences(message.patch);
-          sendResponse({ ok: true, preferences: prefs });
+          if (typeof message.patch.enabled === 'boolean') {
+            await sessionManager.setEnabled(message.patch.enabled);
+          }
+          sendResponse({ ok: true, preferences: prefs, state: sessionManager.getState() });
           return;
         }
 
@@ -110,39 +170,66 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendRe
         }
 
         case 'EMERGENCY_CLOSE': {
-          await performEmergencyClose();
-          sendResponse({ ok: true });
+          const state = await sessionManager.setEnabled(false);
+          sendResponse({ ok: true, state });
           return;
         }
 
         case 'REACTIVATE_SESSION': {
-          const prefs = await savePreferences({ sessionActive: true });
-          sendResponse({ ok: true, preferences: prefs });
+          const state = await sessionManager.setEnabled(true);
+          const prefs = await loadPreferences();
+          sendResponse({ ok: true, preferences: prefs, state });
           return;
         }
 
         case 'SOLVE_REQUEST': {
-          const prefs = await loadPreferences();
-          if (!prefs.sessionActive) {
+          const currentState = await sessionManager.hydrate();
+          if (!currentState.enabled) {
             sendResponse({
               ok: false,
               error: {
                 code: 'SESSION_DISABLED',
-                message: 'Session is paused after Emergency Close. Reactivate STUDY GUIDE to continue.',
+                message: 'Study Guide is currently OFF. Press Ctrl+Shift+A or toggle ON to start a fresh session.',
               },
             });
             return;
           }
 
-          // Cancel any superseded request so no stale answers linger
+          const prefs = await loadPreferences();
+          const requestVersion = currentState.sessionVersion;
+
+          // Cancel any superseded request so stale answers never linger
           cancelPendingSolve();
           const controller = new AbortController();
           activeSolveController = controller;
 
           try {
             const result = await solveQuestion(prefs, message.payload, controller.signal);
-            sendResponse({ ok: true, result });
+
+            // Discard late response if session was disabled or restarted while awaiting
+            if (!sessionManager.isRequestCurrent(requestVersion)) {
+              sendResponse({
+                ok: false,
+                error: {
+                  code: 'SESSION_CANCELLED',
+                  message: 'Session was reset while waiting for a response. Answer discarded.',
+                },
+              });
+              return;
+            }
+
+            sendResponse({ ok: true, result, sessionVersion: requestVersion });
           } catch (err) {
+            if (!sessionManager.isRequestCurrent(requestVersion)) {
+              sendResponse({
+                ok: false,
+                error: {
+                  code: 'SESSION_CANCELLED',
+                  message: 'Request cancelled because Study Guide was turned OFF.',
+                },
+              });
+              return;
+            }
             const e = err as { code?: string; message?: string };
             sendResponse({
               ok: false,
@@ -161,7 +248,17 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendRe
 
         case 'TOGGLE_ASSISTANT':
         case 'OPEN_ASSISTANT': {
+          const state = await sessionManager.hydrate();
+          if (!state.enabled) {
+            sendResponse({ ok: false, error: { code: 'SESSION_DISABLED', message: 'Study Guide is OFF.' } });
+            return;
+          }
           await sendToCurrentTab(message);
+          sendResponse({ ok: true });
+          return;
+        }
+
+        case 'SESSION_STATE_CHANGED': {
           sendResponse({ ok: true });
           return;
         }

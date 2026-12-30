@@ -187,26 +187,31 @@ export function Options() {
       </section>
 
       <section className="sg-card">
-        <h2>Emergency Close & Keyboard Shortcuts</h2>
+        <h2>Keyboard Toggle & Shortcuts</h2>
         <p className="sg-note">
-          Chrome&apos;s Extensions Commands API does not allow registering a bare single key like{' '}
-          <span className="sg-kbd">`</span> as a global browser shortcut. Study Guide therefore
-          provides both:
+          STUDY GUIDE uses one primary global Chrome shortcut to toggle the extension ON and OFF
+          (customizable at <code>chrome://extensions/shortcuts</code>):
         </p>
         <ul className="sg-privacy-list">
           <li>
-            <strong>Global Chrome shortcut (Emergency Close):</strong>{' '}
-            <span className="sg-kbd">Alt+Shift+E</span> — customizable at{' '}
-            <code>chrome://extensions/shortcuts</code>.
+            <strong>Primary ON/OFF toggle:</strong> <span className="sg-kbd">Ctrl+Shift+A</span>{' '}
+            (<span className="sg-kbd">Command+Shift+A</span> on macOS). Turning OFF closes the
+            floating assistant, aborts pending requests, clears temporary questions/answers/images,
+            and updates the popup to OFF. Turning ON starts a fresh empty session.
           </li>
           <li>
-            <strong>Global Chrome shortcut (Toggle Floating Assistant):</strong>{' '}
-            <span className="sg-kbd">Alt+Shift+S</span>.
+            <strong>Chrome conflict note:</strong> Some Chrome builds assign{' '}
+            <span className="sg-kbd">Ctrl+Shift+A</span> to <em>Tab Search</em>. If Chrome does not
+            deliver it to Study Guide, reassign it at <code>chrome://extensions/shortcuts</code>.
           </li>
           <li>
-            <strong>In-page backtick shortcut:</strong> Pressing <span className="sg-kbd">`</span>{' '}
-            when focus is <em>outside</em> any text input closes the assistant, cancels pending
-            requests, clears temporary data, and pauses the session.
+            <strong>Floating assistant shortcut:</strong>{' '}
+            <span className="sg-kbd">Alt+Shift+S</span> (when Study Guide is ON).
+          </li>
+          <li>
+            <strong>Optional in-page backtick deactivation:</strong> Pressing{' '}
+            <span className="sg-kbd">`</span> when focus is <em>outside</em> any text input turns
+            Study Guide OFF immediately.
           </li>
         </ul>
 
@@ -218,21 +223,21 @@ export function Options() {
               setPrefs({ ...prefs, emergencyBacktickEnabled: e.target.checked })
             }
           />
-          <span>Enable bare backtick (`) emergency close outside text inputs</span>
+          <span>Enable bare backtick (`) deactivation outside text inputs</span>
         </label>
 
-        {!prefs.sessionActive && (
+        {!prefs.enabled && (
           <div className="sg-row">
-            <span className="sg-note">Session is currently paused after Emergency Close.</span>
+            <span className="sg-note">Study Guide is currently OFF.</span>
             <button
               type="button"
               className="sg-btn-primary"
               onClick={async () => {
-                const updated = await savePreferences({ sessionActive: true });
+                const updated = await savePreferences({ enabled: true });
                 setPrefs(updated);
               }}
             >
-              Reactivate Session
+              Turn ON (Fresh Session)
             </button>
           </div>
         )}

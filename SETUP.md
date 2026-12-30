@@ -77,7 +77,19 @@ npm test
 
 ## Keyboard Shortcuts
 
-- **Open / toggle floating assistant:** `Alt+Shift+S`
-- **Emergency Close (global Chrome shortcut):** `Alt+Shift+E`
-- **Emergency Close (in-page outside text inputs):** `` ` `` (backtick)
-- Customize global shortcuts at `chrome://extensions/shortcuts`.
+- **Toggle Study Guide ON/OFF (single primary shortcut):** `Ctrl+Shift+A` (`Command+Shift+A` on macOS)
+  - ON → OFF: closes floating assistant, cancels pending requests, clears temporary data, sets popup to OFF.
+  - OFF → ON: starts a fresh empty session (never restores old questions/answers).
+  - *Chrome conflict note:* Some Chrome builds assign `Ctrl+Shift+A` to Tab Search. If Chrome intercepts it, reassign it at `chrome://extensions/shortcuts`.
+- **Show / hide floating assistant (when ON):** `Alt+Shift+S`
+- **Optional in-page deactivation outside text inputs:** `` ` `` (backtick)
+- **Browser page restrictions:** Chrome extensions cannot inject shortcuts or floating UI into restricted pages such as `chrome://`, `chrome-extension://`, or the Chrome Web Store.
+
+## Live AI Provider Verification Procedure
+
+Once you add real credentials to `.env`:
+1. Start the backend (`npm run start --workspace=backend`) and confirm `GET /api/health` shows `"configured": true` for your provider.
+2. In the extension popup, test each of the 4 modes (**MCQ Only**, **Code**, **Explanation**, **Smart**).
+3. Test an image upload (PNG/JPEG/WebP/GIF).
+4. Verify invalid key handling returns `401` safely without leaking keys.
+5. Verify turning **OFF** (`Ctrl+Shift+A`) mid-request aborts/discards the response and leaves an empty session on **ON**.

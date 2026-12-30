@@ -2,6 +2,17 @@
 
 All notable changes to **STUDY GUIDE** will be documented in this file.
 
+## [1.1.0] — Phase 2: Unified `Ctrl+Shift+A` Toggle & Security Audit
+
+### Added
+- Centralized `SessionStateManager` (`extension/src/shared/session.ts`) as the single source of truth for `enabled` state and monotonic `sessionVersion` across popup, service worker, and content scripts.
+- Primary `Ctrl+Shift+A` (`Command+Shift+A` on macOS) toggle command in `manifest.json` with duplicate-event debouncing, service-worker restart hydration, and late-response rejection.
+- Visible synchronized **ON / OFF** toggle button in the extension popup and `OFF` action badge.
+- Expanded Vitest suite covering ON → OFF → ON transitions, debouncing, service-worker restarts, and late-response discarding.
+
+### Security
+- Upgraded `zod` (`^4.6.7`) and `vitest` (`^5.1.2`) to resolve all 4 reported `npm audit` findings (`0 vulnerabilities`).
+
 ## [1.0.0] — Initial Complete Build
 
 ### Added

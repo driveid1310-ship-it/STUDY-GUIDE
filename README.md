@@ -1,5 +1,7 @@
 # STUDY GUIDE
 
+[![CI](https://github.com/driveid1310-ship-it/STUDY-GUIDE/actions/workflows/ci.yml/badge.svg)](https://github.com/driveid1310-ship-it/STUDY-GUIDE/actions/workflows/ci.yml)
+
 **Your Intelligent AI Study Companion.**
 
 STUDY GUIDE is an AI-only Chrome Manifest V3 extension paired with a secure Node.js/TypeScript backend and an optional student website. Built for NEET students, college learners, programmers, and general learners.
@@ -18,15 +20,26 @@ STUDY GUIDE is an AI-only Chrome Manifest V3 extension paired with a secure Node
 - **Emergency Close:** Global Chrome shortcut (`Alt+Shift+E`, customizable at `chrome://extensions/shortcuts`) plus bare backtick (`` ` ``) outside editable inputs. Immediately closes the assistant, cancels pending requests, clears temporary data, and pauses the session until reactivated.
 - **Multi-provider backend:** Supports Google Gemini, Anthropic Claude, and OpenAI in both owner-funded (server API key) and optional BYOK modes.
 
+## Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| Chrome Extension | Manifest V3, React 19, TypeScript, Vite, esbuild, Shadow DOM |
+| Backend API | Node.js 22, TypeScript, Express 5, Zod, Helmet |
+| AI Providers | Google Gemini REST API, Anthropic Messages API, OpenAI Chat Completions API |
+| Student Website | React 19, TypeScript, Vite |
+| Testing & CI | Vitest, Supertest, GitHub Actions |
+
 ## Project Structure
 
-```
+```text
 STUDY-GUIDE/
-├── backend/       # Node.js + TypeScript + Express AI API
-├── extension/     # Chrome Manifest V3 Extension (React + TypeScript + Vite)
-├── website/       # Optional student website (React + TypeScript + Vite)
-├── .env.example   # Safe environment variable template
-└── docs (*.md)    # Architecture, Privacy, Security, API, Setup, Deployment, Changelog
+├── .github/workflows/ci.yml  # GitHub Actions CI (typecheck, test, build, audit)
+├── backend/                  # Node.js + TypeScript + Express AI API
+├── extension/                # Chrome Manifest V3 Extension (React + TypeScript + Vite)
+├── website/                  # Optional student website (React + TypeScript + Vite)
+├── .env.example              # Safe environment variable template
+└── *.md                      # Architecture, Privacy, Security, API, Setup, Deployment
 ```
 
 ## Quick Start
@@ -40,7 +53,7 @@ STUDY-GUIDE/
    cp .env.example .env
    # Add at least one AI provider key: GEMINI_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY
    ```
-3. **Build & test everything:**
+3. **Typecheck, test, and build:**
    ```bash
    npm run typecheck
    npm test
@@ -55,4 +68,20 @@ STUDY-GUIDE/
    - Enable **Developer mode**
    - Click **Load unpacked** and select `STUDY-GUIDE/extension/dist`
 
-See [SETUP.md](./SETUP.md) for detailed instructions and [PRIVACY.md](./PRIVACY.md) for privacy details and limitations.
+## Testing
+
+```bash
+npm run typecheck     # TypeScript strict check across all 3 workspaces
+npm test              # Backend (Vitest + Supertest) & Extension (Vitest) test suites
+npm run build         # Production builds for backend, extension, and website
+```
+
+## Documentation
+
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — System design, data flow, and MV3 architecture
+- [PRIVACY.md](./PRIVACY.md) — No-history guarantee, logging policy, and provider retention notes
+- [SECURITY.md](./SECURITY.md) — CSP, XSS prevention, BYOK trade-offs, and production checklist
+- [API.md](./API.md) — Backend endpoints, request/response schemas, and error codes
+- [SETUP.md](./SETUP.md) — Detailed local setup and Chrome extension loading instructions
+- [DEPLOYMENT.md](./DEPLOYMENT.md) — Backend HTTPS, extension packaging, and website deployment
+- [CHANGELOG.md](./CHANGELOG.md) — Version history

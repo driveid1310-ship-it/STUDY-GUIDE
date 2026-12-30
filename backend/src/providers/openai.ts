@@ -1,0 +1,101 @@
+import type { ProviderRequest, ProviderResponse } from '../types.js';
+import { type AIProviderAdapter, ProviderError, fetchWithTimeout } from './types.js';
+
+interface OpenAIResponseJson {
+  choices?: Array<{
+    message?: {
+      content?: string | null;
+    };
+    finish_reason?: string;
+  }>;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+  };
+  error?: {
+    type?: string;
+    code?: string;
+  };
+}
+
+export class OpenAIAdapter implements AIProviderAdapter {
+  readonly id = 'openai' as const;
+  readonly label = 'OpenAI';
+  readonly supportsImages = true;
+
+  async generate(req: ProviderRequest): Promise<ProviderResponse> {
+    const url = 'https://api.openai.com/v1/chat/completions';
+
+    const userContent: Array<Record<string, unknown>> = [
+      { type: 'text', text: req.userPrompt },
+    ];
+    if (req.image) {
+      userContent.push({
+        type: 'image_url',
+        image_url: {
+          url: `data:${req.image.mimeType};base64,${req.image.data}`,
+        },
+      });
+    }
+
+    const payload = {
+      model: req.model,
+      max_tokens: req.maxOutputTokens,
+      temperature: 0.2,
+      messages: [
+        { role: 'system', content: req.systemPrompt },
+        { role: 'user', content: req.image ? userContent : req.userPrompt },
+      ],
+    };
+
+    const res = await fetchWithTimeout(
+      url,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${req.apiKey}`,
+        },
+        body: JSON.stringify(payload),
+      },
+      req.timeoutMs,
+      this.id
+    );
+
+    if (!res.ok) {
+      let detail = `OpenAI API returned HTTP ${res.status}.`;
+      try {
+        const errJson = (await res.json()) as OpenAIResponseJson;
+        if (errJson.error?.code || errJson.error?.type) {
+          detail = `OpenAI API error (${res.status} / ${errJson.error.code ?? errJson.error.type}).`;
+        }
+      } catch {
+        // ignore JSON parse failure
+      }
+      const statusCode = res.status === 401 || res.status === 403 ? 401 : res.status === 429 ? 429 : 502;
+      throw new ProviderError(this.id, 'PROVIDER_HTTP_ERROR', detail, statusCode);
+    }
+
+    const data = (await res.json()) as OpenAIResponseJson;
+    const text = data.choices?.[0]?.message?.content?.trim();
+
+    if (!text) {
+      throw new ProviderError(
+        this.id,
+        'PROVIDER_EMPTY_RESPONSE',
+        'OpenAI returned an empty response.',
+        502
+      );
+    }
+
+    return {
+      answer: text,
+      provider: this.id,
+      model: req.model,
+      usage: {
+        inputTokens: data.usage?.prompt_tokens,
+        outputTokens: data.usage?.completion_tokens,
+      },
+    };
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "study-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STUDY GUIDE — Your Intelligent AI Study Companion (Chrome MV3 Extension, Backend API, and Student Website)",
+  "workspaces": [
+    "backend",
+    "extension",
+    "website"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=backend && npm run build --workspace=extension && npm run build --workspace=website",
+    "build:backend": "npm run build --workspace=backend",
+    "build:extension": "npm run build --workspace=extension",
+    "build:website": "npm run build --workspace=website",
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:extension": "npm run dev --workspace=extension",
+    "dev:website": "npm run dev --workspace=website",
+    "test": "npm run test --workspace=backend && npm run test --workspace=extension",
+    "test:backend": "npm run test --workspace=backend",
+    "test:extension": "npm run test --workspace=extension",
+    "typecheck": "npm run typecheck --workspace=backend && npm run typecheck --workspace=extension && npm run typecheck --workspace=website",
+    "lint": "npm run typecheck"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,5 +1,6 @@
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { AuthProvider } from './lib/auth';
 import { RouterProvider, useRouter } from './lib/router';
 import { AboutPage } from './pages/AboutPage';
 import { AppWorkspacePage } from './pages/AppWorkspacePage';
@@ -9,6 +10,7 @@ import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { ProductPage } from './pages/ProductPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { TechnologyPage } from './pages/TechnologyPage';
 
 function AppRoutes() {
@@ -40,6 +42,9 @@ function AppRoutes() {
     case '/app':
       page = <AppWorkspacePage />;
       break;
+    case '/settings':
+      page = <SettingsPage />;
+      break;
     default:
       page = <NotFoundPage />;
   }
@@ -55,8 +60,10 @@ function AppRoutes() {
 
 export function App() {
   return (
-    <RouterProvider>
-      <AppRoutes />
-    </RouterProvider>
+    <AuthProvider>
+      <RouterProvider>
+        <AppRoutes />
+      </RouterProvider>
+    </AuthProvider>
   );
 }

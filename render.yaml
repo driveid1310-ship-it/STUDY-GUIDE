@@ -1,5 +1,4 @@
 # Render Blueprint for OCRYX Backend API (do NOT deploy without authorization)
-# Deploy via Render Dashboard -> New -> Blueprint, then fill secret values in Render.
 services:
   - type: web
     name: ocryx-api
@@ -14,12 +13,26 @@ services:
         value: production
       - key: PORT
         value: "8787"
+      - key: DATABASE_PATH
+        value: /tmp/ocryx.sqlite
+      - key: ENCRYPTION_MASTER_KEY
+        sync: false
+      - key: SESSION_TTL_DAYS
+        value: "14"
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
       - key: DEFAULT_PROVIDER
         value: gemini
       - key: ALLOW_BYOK
         value: "true"
-      - key: CORS_ORIGINS
-        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: ANTHROPIC_API_KEY

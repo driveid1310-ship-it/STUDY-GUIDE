@@ -7,7 +7,7 @@ const NAV_ITEMS = [
   { to: '/features', label: 'Features' },
   { to: '/technology', label: 'Technology' },
   { to: '/privacy', label: 'Privacy' },
-  { to: '/about', label: 'About' },
+  { to: '/settings', label: 'API Settings' },
   { to: '/contact', label: 'Contact' },
 ];
 

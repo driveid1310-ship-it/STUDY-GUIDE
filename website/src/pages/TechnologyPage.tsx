@@ -3,8 +3,8 @@ import { usePageMeta } from '../lib/router';
 
 export function TechnologyPage() {
   usePageMeta(
-    'Technology & Architecture — STUDY GUIDE',
-    'System architecture, API contracts, security middleware, and multi-provider adapters powering STUDY GUIDE.'
+    'Technology & Architecture — Study Guide',
+    'System architecture, API contracts, security middleware, and multi-provider adapters powering Study Guide.'
   );
 
   return (
@@ -16,12 +16,12 @@ export function TechnologyPage() {
           <p>
             A TypeScript monorepo with strict separation across <code>backend/</code>,{' '}
             <code>extension/</code>, and <code>website/</code>. All AI calls flow through a
-            hardened Node.js + Express + Zod API layer.
+            hardened Node.js, Express, and Zod API layer.
           </p>
         </div>
       </section>
 
-      <section className="section">
+      <section className="section band-ivory">
         <div className="container">
           <div className="section-header">
             <span className="kicker">Request Pipeline</span>
@@ -45,7 +45,7 @@ Google Gemini  |  Anthropic Claude  |  OpenAI
         </div>
       </section>
 
-      <section className="section">
+      <section className="section band-blush">
         <div className="container">
           <div className="section-header">
             <span className="kicker">API Endpoints</span>
@@ -87,32 +87,32 @@ Google Gemini  |  Anthropic Claude  |  OpenAI
         </div>
       </section>
 
-      <section className="section">
+      <section className="section band-wine">
         <div className="container">
           <div className="section-header">
-            <span className="kicker">Security Hardening</span>
-            <h2 className="section-title">Defensive defaults across layers.</h2>
+            <span className="kicker kicker-light">Security Hardening</span>
+            <h2 className="section-title">Defensive defaults across every layer.</h2>
           </div>
-          <div className="matrix-grid">
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">SEC 01</span>
+          <div className="arch-pipeline" style={{ marginTop: 0, borderTop: 'none', paddingTop: 0 }}>
+            <div className="arch-stage">
+              <span className="arch-stage-num">SEC 01</span>
               <h3>Strict CORS Policy</h3>
-              <p>Allows explicitly configured origins and valid 32-character <code>chrome-extension://</code> IDs. Localhost origins are only permitted outside production.</p>
+              <p>Allows explicitly configured origins and valid 32-char <code>chrome-extension://</code> IDs. Localhost only outside production.</p>
             </div>
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">SEC 02</span>
-              <h3>Helmet &amp; No-Store Headers</h3>
-              <p>Removes <code>x-powered-by</code>, sets hardened security headers, and enforces <code>Cache-Control: no-store, no-cache, must-revalidate, private</code> on all <code>/api</code> routes.</p>
+            <div className="arch-stage">
+              <span className="arch-stage-num">SEC 02</span>
+              <h3>Helmet &amp; No-Store</h3>
+              <p>Removes <code>x-powered-by</code> and sets <code>Cache-Control: no-store, no-cache, must-revalidate, private</code> on all <code>/api</code> routes.</p>
             </div>
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">SEC 03</span>
-              <h3>Zod Payload Validation</h3>
-              <p>Enforces maximum question length, allowed image MIME types (<code>png/jpeg/webp/gif</code>), base64 format checks, and model identifier allowlist regex.</p>
+            <div className="arch-stage">
+              <span className="arch-stage-num">SEC 03</span>
+              <h3>Zod Validation</h3>
+              <p>Enforces question limits, allowed image MIME types (<code>png/jpeg/webp/gif</code>), base64 format checks, and model ID allowlist regex.</p>
             </div>
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">SEC 04</span>
-              <h3>Zero-Vulnerability Dependencies</h3>
-              <p>Verified with <code>npm audit</code> and enforced in GitHub Actions CI (<code>npm audit --omit=dev --audit-level=high</code>).</p>
+            <div className="arch-stage">
+              <span className="arch-stage-num">SEC 04</span>
+              <h3>Clean Dependencies</h3>
+              <p>Verified with <code>npm audit</code> and enforced in GitHub Actions CI (<code>--omit=dev --audit-level=high</code>).</p>
             </div>
           </div>
         </div>

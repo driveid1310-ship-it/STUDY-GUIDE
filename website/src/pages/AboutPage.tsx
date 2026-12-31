@@ -2,51 +2,51 @@ import { Link, usePageMeta } from '../lib/router';
 
 export function AboutPage() {
   usePageMeta(
-    'About — STUDY GUIDE',
-    'Product vision and engineering principles behind STUDY GUIDE: honest AI-only assistance for serious students and developers.'
+    'About — Study Guide',
+    'Product vision and editorial principles behind Study Guide: honest AI-only assistance for serious students and developers.'
   );
 
   return (
     <>
       <section className="page-hero">
         <div className="container">
-          <span className="kicker">About STUDY GUIDE</span>
-          <h1>Built for students who value signal over noise.</h1>
+          <span className="kicker">About Study Guide</span>
+          <h1>Built for readers and thinkers who value clarity over spectacle.</h1>
           <p>
-            Most study tools wrap a generic chat box in flashy gradients and endless history feeds.
-            STUDY GUIDE takes the opposite approach: focused output contracts, clean engineering,
-            and strict privacy boundaries.
+            Most study tools dress a generic chat box in neon gradients and endless history feeds.
+            Study Guide takes a calmer path: disciplined output contracts, warm typography, clean
+            engineering, and firm privacy boundaries.
           </p>
         </div>
       </section>
 
-      <section className="section">
-        <div className="container-narrow" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <section className="section band-ivory">
+        <div className="container-narrow" style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
           <div>
-            <h2 className="section-title" style={{ marginBottom: 12 }}>Our Product Principles</h2>
+            <h2 className="section-title" style={{ marginBottom: 10 }}>Our Guiding Principles</h2>
             <p className="lead">
-              Every decision in the repository follows four straightforward rules:
+              Every decision in the repository follows four straightforward standards:
             </p>
           </div>
 
-          <div className="matrix-grid">
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">01</span>
+          <div className="ruled-grid-2">
+            <div className="ruled-cell">
+              <span className="ruled-cell-index">01</span>
               <h3>AI-Only, Never Hardcoded</h3>
               <p>No static answer-key databases pretending to be intelligence. Ambiguous prompts are flagged honestly.</p>
             </div>
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">02</span>
+            <div className="ruled-cell">
+              <span className="ruled-cell-index">02</span>
               <h3>Zero Fabricated Claims</h3>
-              <p>No invented testimonials, fake user counts, or mock responses disguised as live AI output.</p>
+              <p>No invented testimonials, fake user counts, or sample responses disguised as live AI output.</p>
             </div>
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">03</span>
-              <h3>Respect User Attention</h3>
+            <div className="ruled-cell">
+              <span className="ruled-cell-index">03</span>
+              <h3>Respect Reader Attention</h3>
               <p>MCQ mode gives the answer. Code mode gives clean code. Explanation mode teaches the steps. Each mode stays in its lane.</p>
             </div>
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">04</span>
+            <div className="ruled-cell">
+              <span className="ruled-cell-index">04</span>
               <h3>Privacy as Architecture</h3>
               <p>We do not add history databases, analytics trackers, or unnecessary accounts to collect student study data.</p>
             </div>

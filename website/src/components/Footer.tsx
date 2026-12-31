@@ -6,16 +6,28 @@ export function Footer() {
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <Link to="/" className="brand-link">
-              <BrandMark size={24} />
-              <span>STUDY GUIDE</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <Link to="/" className="brand-link brand-link-light">
+              <BrandMark size={28} variant="light" />
+              <span>Study Guide</span>
             </Link>
-            <p style={{ fontSize: 13.5, maxWidth: 300 }}>
-              An intelligent academic workspace for solving MCQs, learning concepts, and writing
-              clean code — with zero question history.
+            <p style={{ fontSize: 14, maxWidth: 310, color: '#e6d7cb', lineHeight: 1.65 }}>
+              An intelligent academic workspace for solving multiple-choice questions, studying
+              concepts, and writing clean code — built with zero question history.
             </p>
-            <span className="badge badge-accent" style={{ alignSelf: 'flex-start' }}>
+            <span
+              style={{
+                alignSelf: 'flex-start',
+                fontFamily: 'var(--font-mono)',
+                fontSize: 10.5,
+                letterSpacing: '0.09em',
+                textTransform: 'uppercase',
+                color: '#e8c7b8',
+                border: '1px solid rgba(217, 197, 165, 0.35)',
+                padding: '4px 10px',
+                borderRadius: 'var(--radius-sm)',
+              }}
+            >
               No History · AI-Only
             </span>
           </div>
@@ -31,7 +43,7 @@ export function Footer() {
           </div>
 
           <div className="footer-col">
-            <h4>Trust</h4>
+            <h4>Editorial &amp; Trust</h4>
             <ul>
               <li><Link to="/privacy">Privacy Design</Link></li>
               <li><Link to="/about">Vision &amp; Principles</Link></li>
@@ -74,8 +86,8 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>STUDY GUIDE — Built for focused academic work. No answer-key databases.</span>
-          <span>Toggle extension with Ctrl+Shift+A · Requests governed by provider terms.</span>
+          <span>Study Guide — Built for focused academic work. No answer-key databases.</span>
+          <span>Extension toggle: Ctrl+Shift+A · Provider retention terms apply.</span>
         </div>
       </div>
     </footer>

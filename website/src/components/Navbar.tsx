@@ -34,8 +34,8 @@ export function Navbar() {
       </a>
       <div className="container nav-inner">
         <Link to="/" className="brand-link" aria-label="STUDY GUIDE Home">
-          <BrandMark size={26} />
-          <span>STUDY GUIDE</span>
+          <BrandMark size={28} variant="oxblood" />
+          <span>Study Guide</span>
         </Link>
 
         <nav className="nav-desktop" aria-label="Primary navigation">

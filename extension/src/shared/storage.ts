@@ -42,6 +42,22 @@ export function sanitizePreferencePatch(
       clean.byokKey = value.trim();
     } else if (key === 'authToken' && typeof value === 'string') {
       clean.authToken = value.trim();
+    } else if (key === 'savedAccounts' && Array.isArray(value)) {
+      clean.savedAccounts = value
+        .filter(
+          (item): item is NonNullable<StudyGuidePreferences['savedAccounts']>[number] =>
+            typeof item === 'object' &&
+            item !== null &&
+            typeof item.id === 'string' &&
+            typeof item.email === 'string' &&
+            typeof item.name === 'string' &&
+            typeof item.sessionToken === 'string' &&
+            item.sessionToken.length >= 16 &&
+            (item.defaultProvider === 'gemini' ||
+              item.defaultProvider === 'openai' ||
+              item.defaultProvider === 'anthropic')
+        )
+        .slice(0, 5);
     } else if (key === 'enabled' && typeof value === 'boolean') {
       clean.enabled = value;
     } else if (key === 'clientId' && typeof value === 'string' && value.length >= 8) {

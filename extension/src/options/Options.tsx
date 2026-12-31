@@ -34,7 +34,23 @@ export function Options() {
     setAuthError(null);
     try {
       const result = await signInWithGoogleNative(prefs.backendUrl);
-      const updated = await savePreferences({ authToken: result.sessionToken, byokKey: '' });
+      const existing = (prefs.savedAccounts ?? []).filter((a) => a.id !== result.user.id);
+      const nextSaved = [
+        {
+          id: result.user.id,
+          email: result.user.email,
+          name: result.user.name,
+          defaultProvider: result.user.defaultProvider,
+          sessionToken: result.sessionToken,
+        },
+        ...existing,
+      ].slice(0, 5);
+      const updated = await savePreferences({
+        authToken: result.sessionToken,
+        savedAccounts: nextSaved,
+        provider: result.user.defaultProvider,
+        byokKey: '',
+      });
       setPrefs(updated);
       setAuthUser(result.user);
       await syncAccount(updated.backendUrl, updated.authToken);
@@ -248,19 +264,80 @@ export function Options() {
           <div className="sg-note">Not signed in to an OCRYX account yet.</div>
         )}
 
+        {(prefs.savedAccounts?.length ?? 0) > 0 && (
+          <div className="sg-field">
+            <label>Saved Accounts on This Device</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {(prefs.savedAccounts ?? []).map((acct) => {
+                const isActive = acct.sessionToken === prefs.authToken;
+                return (
+                  <div
+                    key={acct.id}
+                    className="sg-row"
+                    style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8 }}
+                  >
+                    <span className="sg-note">
+                      <strong>{acct.name}</strong> ({acct.email}) · Default: {acct.defaultProvider}
+                      {isActive ? ' · Active' : ''}
+                    </span>
+                    <div className="sg-row" style={{ gap: 6 }}>
+                      {!isActive && (
+                        <button
+                          type="button"
+                          className="sg-btn-secondary"
+                          onClick={async () => {
+                            const updated = await savePreferences({
+                              authToken: acct.sessionToken,
+                              provider: acct.defaultProvider,
+                            });
+                            setPrefs(updated);
+                            await syncAccount(updated.backendUrl, updated.authToken);
+                            setSavedMsg(`Switched to ${acct.email}.`);
+                            setTimeout(() => setSavedMsg(null), 2500);
+                          }}
+                        >
+                          Switch
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="sg-btn-secondary"
+                        onClick={async () => {
+                          await logoutExtensionSession(prefs.backendUrl, acct.sessionToken);
+                          const remaining = (prefs.savedAccounts ?? []).filter((a) => a.id !== acct.id);
+                          const nextActive = isActive ? remaining[0] : undefined;
+                          const updated = await savePreferences({
+                            savedAccounts: remaining,
+                            authToken: isActive ? (nextActive?.sessionToken ?? '') : prefs.authToken,
+                            provider: isActive && nextActive ? nextActive.defaultProvider : prefs.provider,
+                          });
+                          setPrefs(updated);
+                          await syncAccount(updated.backendUrl, updated.authToken);
+                          setSavedMsg(`Removed ${acct.email} from this device.`);
+                          setTimeout(() => setSavedMsg(null), 2500);
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {authError && <div className="sg-status-err">{authError}</div>}
 
         <div className="sg-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-          {!authUser && (
-            <button
-              type="button"
-              className="sg-btn-primary"
-              disabled={signingIn}
-              onClick={() => void handleNativeGoogleSignIn()}
-            >
-              {signingIn ? 'Signing in…' : 'Continue with Google'}
-            </button>
-          )}
+          <button
+            type="button"
+            className="sg-btn-primary"
+            disabled={signingIn}
+            onClick={() => void handleNativeGoogleSignIn()}
+          >
+            {signingIn ? 'Signing in…' : authUser ? '+ Add Google Account' : 'Continue with Google'}
+          </button>
           <button
             type="button"
             className={authUser ? 'sg-btn-primary' : 'sg-btn-secondary'}

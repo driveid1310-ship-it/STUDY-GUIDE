@@ -27,7 +27,7 @@ describe('OCRYX Extension — Manifest V3 & Permissions', () => {
   });
 
   it('requests only minimal necessary permissions', () => {
-    expect(manifest.permissions).toEqual(['storage', 'activeTab', 'contextMenus']);
+    expect(manifest.permissions).toEqual(['storage', 'activeTab', 'contextMenus', 'identity']);
     expect(manifest.permissions).not.toContain('history');
     expect(manifest.permissions).not.toContain('cookies');
     expect(manifest.permissions).not.toContain('tabs');

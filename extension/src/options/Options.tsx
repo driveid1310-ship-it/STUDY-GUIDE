@@ -7,6 +7,7 @@ import {
   fetchExtensionSyncedSettings,
   logoutExtensionSession,
 } from '../shared/api';
+import { signInWithGoogleNative } from '../shared/auth';
 import { DEFAULT_WEB_APP_URL, MODES, PROVIDERS } from '../shared/constants';
 import { clearStoredByokKey, loadPreferences, savePreferences } from '../shared/storage';
 import type {
@@ -24,6 +25,27 @@ export function Options() {
   const [checking, setChecking] = useState(false);
   const [authUser, setAuthUser] = useState<ExtensionAuthUser | null>(null);
   const [syncedSettings, setSyncedSettings] = useState<ExtensionSettingsResponse | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const handleNativeGoogleSignIn = async () => {
+    if (!prefs) return;
+    setSigningIn(true);
+    setAuthError(null);
+    try {
+      const result = await signInWithGoogleNative(prefs.backendUrl);
+      const updated = await savePreferences({ authToken: result.sessionToken, byokKey: '' });
+      setPrefs(updated);
+      setAuthUser(result.user);
+      await syncAccount(updated.backendUrl, updated.authToken);
+      setSavedMsg(`Signed in as ${result.user.email}. Synced provider settings.`);
+      setTimeout(() => setSavedMsg(null), 3000);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Google sign-in failed.');
+    } finally {
+      setSigningIn(false);
+    }
+  };
 
   const syncAccount = async (backendUrl: string, authToken?: string) => {
     try {
@@ -226,16 +248,28 @@ export function Options() {
           <div className="sg-note">Not signed in to an OCRYX account yet.</div>
         )}
 
+        {authError && <div className="sg-status-err">{authError}</div>}
+
         <div className="sg-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          {!authUser && (
+            <button
+              type="button"
+              className="sg-btn-primary"
+              disabled={signingIn}
+              onClick={() => void handleNativeGoogleSignIn()}
+            >
+              {signingIn ? 'Signing in…' : 'Continue with Google'}
+            </button>
+          )}
           <button
             type="button"
-            className="sg-btn-primary"
+            className={authUser ? 'sg-btn-primary' : 'sg-btn-secondary'}
             onClick={() => {
               const target = `${(prefs.webAppUrl ?? DEFAULT_WEB_APP_URL).replace(/\/+$/, '')}/settings`;
               window.open(target, '_blank', 'noopener,noreferrer');
             }}
           >
-            {authUser ? 'Manage Encrypted API Keys ↗' : 'Sign In with Google ↗'}
+            {authUser ? 'Manage Encrypted API Keys ↗' : 'Open Web API Settings ↗'}
           </button>
           <button
             type="button"

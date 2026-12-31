@@ -1,37 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
-  <rect width="1200" height="630" fill="#0B0E11"/>
-  <defs>
-    <radialGradient id="glow" cx="75%" cy="28%" r="55%">
-      <stop offset="0%" stop-color="#49E3A3" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#0B0E11" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#glow)"/>
-  <path d="M0 126H1200M0 252H1200M0 378H1200M0 504H1200M240 0V630M480 0V630M720 0V630M960 0V630" stroke="#F4F7F6" stroke-opacity="0.035"/>
+  <rect width="1200" height="630" fill="#F5EBDD"/>
+  <rect x="44" y="44" width="1112" height="542" stroke="#C2AA84" stroke-width="1.5"/>
+  <rect x="44" y="44" width="1112" height="10" fill="#3B101B"/>
 
-  <!-- Brand Mark -->
-  <rect x="84" y="132" width="56" height="56" rx="12" fill="#141A1F" stroke="#49E3A3" stroke-opacity="0.55" stroke-width="2"/>
-  <path d="M98 150L112 143L126 150V170L112 177L98 170V150Z" stroke="#49E3A3" stroke-width="2.4" stroke-linejoin="round"/>
-  <circle cx="112" cy="160" r="3.6" fill="#49E3A3"/>
-  <text x="158" y="168" fill="#F4F7F6" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="4">STUDY GUIDE</text>
+  <!-- Brand Colophon -->
+  <rect x="92" y="122" width="56" height="56" rx="8" fill="#3B101B"/>
+  <path d="M105 140C110.5 140 115.5 141.3 120 144C124.5 141.3 129.5 140 135 140V161C129.5 161 124.5 162.3 120 165C115.5 162.3 110.5 161 105 161V140Z" stroke="#FFF9F1" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M120 144V165" stroke="#D9C5A5" stroke-width="2"/>
+  <circle cx="120" cy="134.5" r="2.8" fill="#C47B64"/>
+  <text x="166" y="160" fill="#3B101B" font-family="Georgia, serif" font-size="30" font-weight="600">Study Guide</text>
+
+  <line x1="92" y1="204" x2="1108" y2="204" stroke="#3B101B" stroke-width="1.2"/>
 
   <!-- Headline -->
-  <text x="84" y="274" fill="#F4F7F6" font-family="Inter, Arial, sans-serif" font-size="60" font-weight="700">Precision answers for MCQs,</text>
-  <text x="84" y="348" fill="#F4F7F6" font-family="Inter, Arial, sans-serif" font-size="60" font-weight="700">concepts, and code.</text>
+  <text x="92" y="294" fill="#3B101B" font-family="Georgia, serif" font-size="64" font-weight="500">Quiet clarity for serious</text>
+  <text x="92" y="370" fill="#3B101B" font-family="Georgia, serif" font-size="64" font-weight="500">study, reasoning, and code.</text>
 
   <!-- Subtitle -->
-  <text x="84" y="418" fill="#9AA9A5" font-family="Inter, Arial, sans-serif" font-size="26">Privacy-first AI academic workspace &amp; Chrome MV3 extension. Zero question history.</text>
+  <text x="92" y="434" fill="#473836" font-family="Arial, sans-serif" font-size="25">Privacy-first academic workspace &amp; Chrome MV3 extension. Zero question history.</text>
 
   <!-- Mode Pills -->
-  <rect x="84" y="476" width="126" height="44" rx="8" fill="#141A1F" stroke="#49E3A3" stroke-opacity="0.4"/>
-  <text x="147" y="505" text-anchor="middle" fill="#49E3A3" font-family="monospace" font-size="16" font-weight="600">MCQ ONLY</text>
+  <rect x="92" y="484" width="132" height="42" rx="4" fill="#3B101B"/>
+  <text x="158" y="511" text-anchor="middle" fill="#FFF9F1" font-family="monospace" font-size="14" font-weight="600">MCQ ONLY</text>
 
-  <rect x="228" y="476" width="102" height="44" rx="8" fill="#141A1F" stroke="#F4F7F6" stroke-opacity="0.16"/>
-  <text x="279" y="505" text-anchor="middle" fill="#F4F7F6" font-family="monospace" font-size="16">CODE</text>
+  <rect x="240" y="484" width="104" height="42" rx="4" fill="#FFF9F1" stroke="#C2AA84"/>
+  <text x="292" y="511" text-anchor="middle" fill="#3B101B" font-family="monospace" font-size="14" font-weight="600">CODE</text>
 
-  <rect x="348" y="476" width="160" height="44" rx="8" fill="#141A1F" stroke="#F4F7F6" stroke-opacity="0.16"/>
-  <text x="428" y="505" text-anchor="middle" fill="#F4F7F6" font-family="monospace" font-size="16">EXPLANATION</text>
+  <rect x="360" y="484" width="160" height="42" rx="4" fill="#FFF9F1" stroke="#C2AA84"/>
+  <text x="440" y="511" text-anchor="middle" fill="#3B101B" font-family="monospace" font-size="14" font-weight="600">EXPLANATION</text>
 
-  <rect x="526" y="476" width="110" height="44" rx="8" fill="#141A1F" stroke="#F4F7F6" stroke-opacity="0.16"/>
-  <text x="581" y="505" text-anchor="middle" fill="#F4F7F6" font-family="monospace" font-size="16">SMART</text>
+  <rect x="536" y="484" width="112" height="42" rx="4" fill="#FFF9F1" stroke="#C2AA84"/>
+  <text x="592" y="511" text-anchor="middle" fill="#3B101B" font-family="monospace" font-size="14" font-weight="600">SMART</text>
 </svg>

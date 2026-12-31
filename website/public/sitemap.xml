@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Replace the example origin with your real production domain before publishing. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://your-domain.example/</loc></url>
+  <url><loc>https://your-domain.example/product</loc></url>
+  <url><loc>https://your-domain.example/features</loc></url>
+  <url><loc>https://your-domain.example/technology</loc></url>
+  <url><loc>https://your-domain.example/privacy</loc></url>
+  <url><loc>https://your-domain.example/about</loc></url>
+  <url><loc>https://your-domain.example/contact</loc></url>
+  <url><loc>https://your-domain.example/app</loc></url>
+</urlset>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <rect width="1200" height="630" fill="#0B0E11"/>
+  <defs>
+    <radialGradient id="glow" cx="75%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#49E3A3" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0B0E11" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <path d="M0 126H1200M0 252H1200M0 378H1200M0 504H1200M240 0V630M480 0V630M720 0V630M960 0V630" stroke="#F4F7F6" stroke-opacity="0.035"/>
+
+  <!-- Brand Mark -->
+  <rect x="84" y="132" width="56" height="56" rx="12" fill="#141A1F" stroke="#49E3A3" stroke-opacity="0.55" stroke-width="2"/>
+  <path d="M98 150L112 143L126 150V170L112 177L98 170V150Z" stroke="#49E3A3" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="112" cy="160" r="3.6" fill="#49E3A3"/>
+  <text x="158" y="168" fill="#F4F7F6" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="4">STUDY GUIDE</text>
+
+  <!-- Headline -->
+  <text x="84" y="274" fill="#F4F7F6" font-family="Inter, Arial, sans-serif" font-size="60" font-weight="700">Precision answers for MCQs,</text>
+  <text x="84" y="348" fill="#F4F7F6" font-family="Inter, Arial, sans-serif" font-size="60" font-weight="700">concepts, and code.</text>
+
+  <!-- Subtitle -->
+  <text x="84" y="418" fill="#9AA9A5" font-family="Inter, Arial, sans-serif" font-size="26">Privacy-first AI academic workspace &amp; Chrome MV3 extension. Zero question history.</text>
+
+  <!-- Mode Pills -->
+  <rect x="84" y="476" width="126" height="44" rx="8" fill="#141A1F" stroke="#49E3A3" stroke-opacity="0.4"/>
+  <text x="147" y="505" text-anchor="middle" fill="#49E3A3" font-family="monospace" font-size="16" font-weight="600">MCQ ONLY</text>
+
+  <rect x="228" y="476" width="102" height="44" rx="8" fill="#141A1F" stroke="#F4F7F6" stroke-opacity="0.16"/>
+  <text x="279" y="505" text-anchor="middle" fill="#F4F7F6" font-family="monospace" font-size="16">CODE</text>
+
+  <rect x="348" y="476" width="160" height="44" rx="8" fill="#141A1F" stroke="#F4F7F6" stroke-opacity="0.16"/>
+  <text x="428" y="505" text-anchor="middle" fill="#F4F7F6" font-family="monospace" font-size="16">EXPLANATION</text>
+
+  <rect x="526" y="476" width="110" height="44" rx="8" fill="#141A1F" stroke="#F4F7F6" stroke-opacity="0.16"/>
+  <text x="581" y="505" text-anchor="middle" fill="#F4F7F6" font-family="monospace" font-size="16">SMART</text>
+</svg>

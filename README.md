@@ -4,7 +4,7 @@
 
 **Your Intelligent AI Study Companion.**
 
-STUDY GUIDE is an AI-only Chrome Manifest V3 extension paired with a secure Node.js/TypeScript backend and an optional student website. Built for NEET students, college learners, programmers, and general learners.
+STUDY GUIDE is an AI-only Chrome Manifest V3 extension paired with a secure Node.js/TypeScript backend and a complete web product (`/` public site + `/app` live AI workspace). Built for NEET students, college learners, programmers, and general learners.
 
 ## Key Features
 
@@ -27,7 +27,7 @@ STUDY GUIDE is an AI-only Chrome Manifest V3 extension paired with a secure Node
 | Chrome Extension | Manifest V3, React 19, TypeScript, Vite, esbuild, Shadow DOM |
 | Backend API | Node.js 22, TypeScript, Express 5, Zod, Helmet |
 | AI Providers | Google Gemini REST API, Anthropic Messages API, OpenAI Chat Completions API |
-| Student Website | React 19, TypeScript, Vite |
+| Student Website | React 19, TypeScript, Vite (public routes + `/app` live workspace, Vercel-ready) |
 | Testing & CI | Vitest, Supertest, GitHub Actions |
 
 ## Project Structure

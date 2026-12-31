@@ -93,17 +93,35 @@ export function AppWorkspacePage() {
   }, [apiBaseUrl, setAuthApiBaseUrl]);
 
   useEffect(() => {
+    let cancelled = false;
+    // Cancel any in-flight request and clear prior account response/error when switching accounts
+    requestIdRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+    setResult(null);
+    setError(null);
+    setDemoSampleLabel(null);
+    setByokKey('');
+
     if (!user || !apiBaseUrl) {
       setSyncedProviders([]);
       return;
     }
     fetchUserSettings(apiBaseUrl)
       .then((data) => {
+        if (cancelled) return;
         setSyncedProviders(data.providers);
         setProvider(data.defaultProvider);
       })
-      .catch(() => {});
-  }, [user, apiBaseUrl]);
+      .catch(() => {
+        if (cancelled) return;
+        setSyncedProviders([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, user?.settingsVersion, apiBaseUrl]);
 
   // Backend health state
   const [backendStatus, setBackendStatus] = useState<BackendStatus>('checking');

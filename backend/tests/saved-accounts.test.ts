@@ -159,4 +159,58 @@ describe('OCRYX — Saved Google Accounts & Switching', () => {
     expect(db.getUserById(bobId)).not.toBeNull();
     expect(db.getUserApiKey(bobId, 'openai')).not.toBeNull();
   });
+
+  it('refreshes /api/settings strictly for the active account after switching', async () => {
+    const db = new OcryxDatabase(':memory:');
+    dbs.push(db);
+    const mk = (id: ProviderId, label: string) => ({
+      id,
+      label,
+      supportsImages: true,
+      generate: vi.fn(async (req: ProviderRequest) => ({
+        answer: 'ok',
+        provider: id,
+        model: req.model,
+      })),
+    });
+    const registry: ProviderRegistry = {
+      gemini: mk('gemini', 'Google Gemini'),
+      openai: mk('openai', 'OpenAI'),
+      anthropic: mk('anthropic', 'Anthropic Claude'),
+    };
+
+    const { app } = createApp({ config: makeConfig(), db, registry, googleVerifier: verifier });
+    let jar: string[] = [];
+
+    const rAlice = await request(app)
+      .post('/api/auth/google/token')
+      .send({ idToken: 'alice-id-token-1234567890' });
+    jar = mergeCookies(jar, rAlice.headers['set-cookie'] as unknown as string[]);
+    const aliceId = rAlice.body.user.id as string;
+
+    await request(app)
+      .put('/api/settings/keys/anthropic')
+      .set('Cookie', jar)
+      .send({ apiKey: 'sk-ant-AliceKey1111' });
+
+    const rBob = await request(app)
+      .post('/api/auth/google/token')
+      .set('Cookie', jar)
+      .send({ idToken: 'bob-id-token-1234567890' });
+    jar = mergeCookies(jar, rBob.headers['set-cookie'] as unknown as string[]);
+
+    const bobSettings = await request(app).get('/api/settings').set('Cookie', jar);
+    const bobAnthropic = bobSettings.body.providers.find((p: { id: string }) => p.id === 'anthropic');
+    expect(bobAnthropic.connected).toBe(false);
+    expect(bobAnthropic.keyHint).toBeNull();
+
+    const sw = await request(app).post('/api/auth/switch').set('Cookie', jar).send({ userId: aliceId });
+    expect(sw.status).toBe(200);
+    jar = mergeCookies(jar, (sw.headers['set-cookie'] as unknown as string[]) ?? []);
+
+    const aliceSettings = await request(app).get('/api/settings').set('Cookie', jar);
+    const aliceAnthropic = aliceSettings.body.providers.find((p: { id: string }) => p.id === 'anthropic');
+    expect(aliceAnthropic.connected).toBe(true);
+    expect(aliceAnthropic.keyHint).toBe('••••1111');
+  });
 });

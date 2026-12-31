@@ -411,6 +411,64 @@ export function AppWorkspacePage() {
           </div>
         </div>
 
+        {/* Active Account & AI Provider Connection Status */}
+        {user && (
+          <div
+            style={{
+              marginBottom: 20,
+              padding: '14px 18px',
+              border: '1px solid var(--border-primary)',
+              background: 'var(--bg-charcoal)',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+            aria-label="Active account AI provider connection status"
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                Active Account · Default: {provider.toUpperCase()}
+              </span>
+              <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-primary)' }}>
+                {user.name} <span style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>({user.email})</span>
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              {PROVIDERS.map((p) => {
+                const sp = syncedProviders.find((item) => item.id === p.id);
+                const state = sp?.status === 'invalid'
+                  ? 'error'
+                  : sp?.connected
+                    ? 'connected'
+                    : 'missing';
+                const pillClass =
+                  state === 'connected'
+                    ? 'tag-pill tag-pill-ok'
+                    : state === 'error'
+                      ? 'tag-pill tag-pill-danger'
+                      : 'tag-pill';
+                const label =
+                  state === 'connected'
+                    ? `${p.label}: Connected${sp?.keyHint ? ` (${sp.keyHint})` : ''}`
+                    : state === 'error'
+                      ? `${p.label}: Error`
+                      : `${p.label}: Missing`;
+                return (
+                  <span key={p.id} className={pillClass}>
+                    {label}
+                  </span>
+                );
+              })}
+              <Link to="/settings" className="btn btn-secondary btn-sm">
+                Manage
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* Honest backend status notice when not ready */}
         {!demoMode && (backendStatus === 'offline' || backendStatus === 'unconfigured') && (
           <div

@@ -1,51 +1,53 @@
-# STUDY GUIDE — Session Handoff
+# OCRYX — Session Handoff
 
-**Updated:** 2026-12-31T18:52:30+05:30  
+**Updated:** 2026-12-31T19:51:15+05:30  
 **Project root:** `C:\Users\Atharva\.gemini\antigravity\scratch\STUDY-GUIDE`  
 **GitHub repository:** https://github.com/driveid1310-ship-it/STUDY-GUIDE (`public`, wiki disabled)
 
 ---
 
-## 1. Exact Git & PR History
+## 1. Completed OCRYX Upgrade Stages
 
-- **`main`:** `6a6278e` — all prior phases merged cleanly with full history preserved:
-  - Initial commit: `6c82ae3`
-  - Phase 1/2 (PR #1 `70797ed`, auto-merged via PR #2 `0b2d871`): CI, single `Ctrl+Shift+A` toggle, popup sync, 0-vuln deps
-  - Phase 3 (PR #3 `8e0db87`): complete website redesign, `/app` live workspace, SEO & Vercel config
-  - Phase 4 (PR #4 `948cd0e`): Oxblood/Parchment identity *(superseded by Phase 7)*
-  - Phase 5 (PR #5 `fd2c453`): provider JSON hardening, client abort propagation, 22 backend tests, Dockerfile, Render blueprint, `VALIDATION_CHECKLIST.md`
-  - Phase 6 (PR #6 `6a6278e`): graceful shutdown timeout guard & E2E HTTP acceptance test
-- **Active Phase 7 branch:** `feat/phase7-blood-red-black-identity` (branched off `main` `6a6278e`).
-
----
-
-## 2. Phase 7 — Definitive Blood Red × Obsidian Black Identity (`nueva.tech`-Inspired)
-
-Studied [nueva.tech](https://nueva.tech/) in the browser and translated its studio-grade art direction into an original STUDY GUIDE experience:
-
-- **Exact Palette (`website/src/styles/tokens.css`):** Obsidian (`#090909`), Charcoal (`#151515`), Elevated (`#202020`), Blood Red (`#780014`), Crimson (`#B00020`), Bright Red (`#D7263D`), Dark Wine (`#42121B`), Primary Text (`#F2EEEE`), Secondary (`#A6A0A0`), Muted (`#8C8585` for AA contrast), Borders (`#30272A` / `#45232C`).
-- **Typography (`website/index.html` + tokens):** `Barlow Condensed` (ultra-condensed display headings), `Space Grotesk` (editorial neo-grotesque body), `JetBrains Mono` (sparse indices, metadata & code).
-- **Architectural Framing:** Persistent outer `1px` vertical rails (`.page-shell`), zero-radius structural geometry, flush crimson navbar CTA, sharp rectangular buttons that invert on hover with crimson corner registration crosshairs, compact 4-column footer with terminal underscore accent.
-- **Original Visuals & Assets:** Geometric crimson prism `BrandMark`, Intelligence Matrix lattice hero SVG (`WorkspaceIllustration`), updated `favicon.svg`, `og-image.svg`, and `theme-color` (`#090909`).
-- **All 9 Routes Redesigned:** `/`, `/product`, `/features`, `/technology`, `/privacy`, `/about`, `/contact`, `/app`, and custom `404` — preserving 100% of existing backend integration, 4 modes, image upload, cancel/abort, stale guard, Demo Mode, and zero-history privacy guarantees.
-- **Leftover Token Scan:** **0 hits** for parchment, ivory, oxblood, burgundy, espresso, sage, terracotta, emerald, or cyan tokens in `website/src`, `website/index.html`, and `website/public`.
+1. **Global Rebranding (`feat/ocryx-rebrand`, PR #9):**
+   - Renamed product references across `backend/`, `extension/`, `website/`, `manifest.json`, metadata, docs, and `package.json` from `STUDY GUIDE` to **`OCRYX`**.
+   - Preserved `website/src/components/BrandMark.tsx` **EXACTLY unchanged** and preserved the **HomePage hero/intro layout**.
+2. **Backend Auth, Encryption & Sync (`feat/ocryx-auth-and-keys`, PR #10):**
+   - Added AES-256-GCM credential encryption (`backend/src/crypto.ts`) with random 12-byte IVs, authenticated GCM tags, and masked 4-char key hints.
+   - Added zero-history SQLite account store (`backend/src/db.ts` using Node 22 built-in `node:sqlite`): `users`, `sessions` (SHA-256 hashed opaque tokens), `user_api_keys` (encrypted at rest) — **zero** question/answer/image history tables.
+   - Added Google OAuth 2.0 PKCE + CSRF-state flow and ID-token verification (`backend/src/routes/auth.ts`, `backend/src/middleware/auth.ts`).
+   - Added authenticated API key CRUD, connection test, and optimistic-concurrency preference sync (`backend/src/routes/settings.ts`).
+   - Integrated synced encrypted user keys automatically across **all 4 modes** (`mcq`, `code`, `explanation`, `smart`) in `POST /api/solve`.
+   - Hardened CORS (`credentials: true`, `Authorization` header) and secret redaction in `logger.ts`.
+3. **Website Auth, `/settings` & `/app` Sync (`feat/ocryx-website-settings`, PR #11):**
+   - Added `AuthProvider` (`website/src/lib/auth.tsx`) and credentialed API client (`website/src/lib/api.ts`).
+   - Added dedicated protected **`/settings`** page (`website/src/pages/SettingsPage.tsx`) for managing **Gemini**, **OpenAI**, and **Anthropic Claude** keys simultaneously, with **Get API Key** buttons opening official pages in new tabs:
+     - Gemini: `https://aistudio.google.com/app/apikey`
+     - OpenAI: `https://platform.openai.com/api-keys`
+     - Claude: `https://console.anthropic.com/settings/keys`
+   - Connected `/app` (`AppWorkspacePage.tsx`) to synced account providers & `defaultProvider` across all 4 modes without re-entering credentials.
+   - Updated `website/public/sitemap.xml`, `.env.example`, and `render.yaml`.
 
 ---
 
-## 3. Verification Results
+## 2. Verification Summary
 
-- **`npm run typecheck`:** Passed (**0 errors** across `backend`, `extension`, `website`).
+- **`npm run typecheck`:** **0 errors** across `backend`, `extension`, `website`.
+- **`npm test`:** Backend **28/28 passed** (`22` core/provider + `1` HTTP E2E + `5` auth/crypto/isolation/sync/4-mode); Extension **13/13 passed** (**41 total**).
 - **`npm run build`:** Passed (`backend/dist`, `extension/dist`, `website/dist`).
-- **`npm test`:** Backend **23/23 passed** (incl. E2E HTTP acceptance); Extension **13/13 passed** (**36 total**).
-- **`npm audit --audit-level=low`:** **`found 0 vulnerabilities`**.
-- **Phase 7 Browser Visual QA:** Interrupted by a transient `RESOURCE_EXHAUSTED (429)` error on the browser subagent (`flash` model). Needs a manual visual pass or retry once quota resets.
+- **`npm audit --audit-level=low`:** **`0 vulnerabilities`**.
+- **Logo & Intro:** `BrandMark.tsx` untouched (`git diff` empty); hero layout preserved.
 
 ---
 
-## 4. Remaining Manual / External Items
+## 3. Manual Configuration Needed for Live Production
 
-1. **Phase 7 visual QA pass:** Re-run browser visual inspection across `1440×900`, `1280×800`, `768×1024`, and `390×844` once browser-agent quota is available (or inspect locally via `npm run dev:website`).
-2. **PR #7 merge:** Wait for GitHub Actions CI to pass, then merge PR #7 into `main`.
-3. **Live AI provider credentials:** No real `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, or `OPENAI_API_KEY` are configured in this environment.
-4. **Physical Chrome & Google Docs testing:** Load `extension/dist` at `chrome://extensions` and complete Sections 2 & 3 of `VALIDATION_CHECKLIST.md`.
-5. **Docker image build & production deploy:** Docker CLI is not installed locally; public deployment awaits explicit authorization and custom domain.
+1. **Generate `ENCRYPTION_MASTER_KEY`:**
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+2. **Google Cloud Console OAuth 2.0:**
+   - Create OAuth Client ID (Web application).
+   - Add authorized redirect URI matching `GOOGLE_REDIRECT_URI` (local: `http://localhost:8787/api/auth/google/callback`).
+   - Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, and `FRONTEND_URL` in backend `.env` / Render env vars.
+3. **Optional live provider keys:** Users can connect their own encrypted keys directly inside `/settings` once Google Sign-In is configured, or set server-wide `GEMINI_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`.
+4. **Merge PR #9 → PR #10 → PR #11** into `main` once GitHub Actions checks are green.

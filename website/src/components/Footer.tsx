@@ -32,6 +32,7 @@ export function Footer() {
             <ul>
               <li><Link to="/technology">Technology</Link></li>
               <li><Link to="/privacy">Privacy</Link></li>
+              <li><Link to="/settings">API Settings</Link></li>
               <li><Link to="/about">About</Link></li>
               <li><Link to="/contact">Contact</Link></li>
             </ul>

@@ -34,9 +34,13 @@ export interface SessionState {
 export interface StudyGuidePreferences {
   mode: StudyMode;
   backendUrl: string;
+  /** OCRYX web app URL used for Google sign-in and encrypted API key management (/settings). */
+  webAppUrl?: string;
   provider: ProviderId;
-  /** Optional BYOK key stored locally only if user explicitly opts in. */
+  /** Legacy optional BYOK field — kept only for clearing old entries; prefer encrypted /settings vault. */
   byokKey: string;
+  /** Opaque revocable backend session token (NEVER a raw AI provider API key). */
+  authToken?: string;
   /** Single source of truth for OCRYX ON/OFF state. */
   enabled: boolean;
   /** Anonymous non-content ID used solely for backend rate limiting / quotas. */

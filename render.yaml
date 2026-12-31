@@ -1,25 +1,46 @@
 # Render Blueprint for OCRYX Backend API (do NOT deploy without authorization)
-# Deploy via Render Dashboard -> New -> Blueprint, then fill secret values in Render.
+# IMPORTANT: Persistent disks on Render require the `starter` plan or higher.
+# Do NOT use /tmp for DATABASE_PATH in production — /tmp is wiped on restart/redeploy.
 services:
   - type: web
     name: ocryx-api
     runtime: node
-    plan: free
+    plan: starter
     region: oregon
     buildCommand: npm ci && npm run build --workspace=backend
     startCommand: npm run start --workspace=backend
     healthCheckPath: /api/health
+    disk:
+      name: ocryx-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: "8787"
+      - key: DATABASE_PATH
+        value: /var/data/ocryx.sqlite
+      - key: ENCRYPTION_MASTER_KEY
+        sync: false
+      - key: ENCRYPTION_PREVIOUS_KEYS
+        sync: false
+      - key: SESSION_TTL_DAYS
+        value: "14"
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
       - key: DEFAULT_PROVIDER
         value: gemini
       - key: ALLOW_BYOK
         value: "true"
-      - key: CORS_ORIGINS
-        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: ANTHROPIC_API_KEY

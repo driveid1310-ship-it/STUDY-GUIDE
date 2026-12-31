@@ -9,4 +9,5 @@
   <url><loc>https://your-domain.example/about</loc></url>
   <url><loc>https://your-domain.example/contact</loc></url>
   <url><loc>https://your-domain.example/app</loc></url>
+  <url><loc>https://your-domain.example/settings</loc></url>
 </urlset>

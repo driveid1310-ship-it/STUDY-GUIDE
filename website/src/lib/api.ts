@@ -1,4 +1,4 @@
-import type { ApiErrorBody, HealthResponse, SolveRequest, SolveResponse } from './types';
+import type { ApiErrorBody, HealthResponse, ProviderId, SolveRequest, SolveResponse } from './types';
 
 export class ApiClientError extends Error {
   constructor(
@@ -11,18 +11,71 @@ export class ApiClientError extends Error {
   }
 }
 
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  picture: string | null;
+  defaultProvider: ProviderId;
+  settingsVersion: number;
+  createdAt: string;
+  lastLoginAt: string;
+}
+
+export interface AuthConfigResponse {
+  googleConfigured: boolean;
+  googleOAuthConfigured: boolean;
+  googleClientId: string | null;
+}
+
+export interface AuthMeResponse {
+  authenticated: boolean;
+  user: AuthUser | null;
+}
+
+export interface ProviderSettingsItem {
+  id: ProviderId;
+  label: string;
+  defaultModel: string;
+  supportsImages: boolean;
+  connected: boolean;
+  keyHint: string | null;
+  status: 'connected' | 'invalid' | 'disconnected';
+  lastTestedAt: string | null;
+  updatedAt: string | null;
+  serverFallbackAvailable: boolean;
+  docsUrl: string;
+  instructions: string;
+}
+
+export interface SettingsResponse {
+  defaultProvider: ProviderId;
+  settingsVersion: number;
+  providers: ProviderSettingsItem[];
+}
+
+export interface KeyTestResponse {
+  ok: boolean;
+  provider: ProviderId;
+  status: 'connected' | 'invalid';
+  message: string;
+  latencyMs: number;
+  lastTestedAt: string;
+}
+
 function normalizeBaseUrl(baseUrl: string): string {
   return baseUrl.trim().replace(/\/+$/, '');
 }
 
-export async function fetchBackendHealth(
+async function apiFetch<T>(
   baseUrl: string,
-  signal?: AbortSignal
-): Promise<HealthResponse> {
+  path: string,
+  init: RequestInit = {}
+): Promise<T> {
   const cleanBase = normalizeBaseUrl(baseUrl);
   if (!cleanBase) {
     throw new ApiClientError(
-      'No backend API URL is configured. Set VITE_API_BASE_URL or enter your running backend URL in Workspace Settings.',
+      'No backend API URL is configured. Set VITE_API_BASE_URL or enter your running backend URL in Settings.',
       0,
       'NO_BACKEND_URL'
     );
@@ -30,31 +83,105 @@ export async function fetchBackendHealth(
 
   let response: Response;
   try {
-    response = await fetch(`${cleanBase}/api/health`, {
-      method: 'GET',
+    response = await fetch(`${cleanBase}${path}`, {
+      ...init,
+      credentials: 'include',
       cache: 'no-store',
-      signal,
     });
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
       throw err;
     }
     throw new ApiClientError(
-      `Could not reach backend at ${cleanBase}. Start the API server or check CORS and URL settings.`,
+      `Could not reach backend at ${cleanBase}. Start the API server or check CORS settings.`,
       0,
       'NETWORK_ERROR'
     );
   }
 
+  const body = (await response.json().catch(() => ({}))) as T & ApiErrorBody;
   if (!response.ok) {
     throw new ApiClientError(
-      `Backend health check returned HTTP ${response.status}.`,
+      body.error?.message ?? `Request failed with HTTP ${response.status}.`,
       response.status,
-      'HEALTH_FAILED'
+      body.error?.code ?? 'REQUEST_FAILED'
     );
   }
+  return body;
+}
 
-  return (await response.json()) as HealthResponse;
+export function fetchBackendHealth(baseUrl: string, signal?: AbortSignal): Promise<HealthResponse> {
+  return apiFetch<HealthResponse>(baseUrl, '/api/health', { method: 'GET', signal });
+}
+
+export function fetchAuthConfig(baseUrl: string): Promise<AuthConfigResponse> {
+  return apiFetch<AuthConfigResponse>(baseUrl, '/api/auth/config', { method: 'GET' });
+}
+
+export function fetchAuthMe(baseUrl: string): Promise<AuthMeResponse> {
+  return apiFetch<AuthMeResponse>(baseUrl, '/api/auth/me', { method: 'GET' });
+}
+
+export function postAuthRefresh(baseUrl: string): Promise<{ ok: boolean; expiresAt: string; user: AuthUser }> {
+  return apiFetch(baseUrl, '/api/auth/refresh', { method: 'POST' });
+}
+
+export function postAuthLogout(baseUrl: string): Promise<{ ok: boolean }> {
+  return apiFetch(baseUrl, '/api/auth/logout', { method: 'POST' });
+}
+
+export function fetchUserSettings(baseUrl: string): Promise<SettingsResponse> {
+  return apiFetch<SettingsResponse>(baseUrl, '/api/settings', { method: 'GET' });
+}
+
+export function saveUserApiKey(
+  baseUrl: string,
+  provider: ProviderId,
+  apiKey: string
+): Promise<{
+  ok: boolean;
+  provider: ProviderId;
+  connected: boolean;
+  keyHint: string;
+  status: 'connected' | 'invalid';
+  updatedAt: string;
+  settingsVersion: number;
+}> {
+  return apiFetch(baseUrl, `/api/settings/keys/${provider}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ apiKey }),
+  });
+}
+
+export function removeUserApiKey(
+  baseUrl: string,
+  provider: ProviderId
+): Promise<{ ok: boolean; provider: ProviderId; connected: boolean; settingsVersion: number }> {
+  return apiFetch(baseUrl, `/api/settings/keys/${provider}`, {
+    method: 'DELETE',
+  });
+}
+
+export function testUserApiKey(
+  baseUrl: string,
+  provider: ProviderId
+): Promise<KeyTestResponse> {
+  return apiFetch<KeyTestResponse>(baseUrl, `/api/settings/keys/${provider}/test`, {
+    method: 'POST',
+  });
+}
+
+export function updateUserPreferences(
+  baseUrl: string,
+  defaultProvider: ProviderId,
+  expectedVersion: number
+): Promise<{ ok: boolean; defaultProvider: ProviderId; settingsVersion: number }> {
+  return apiFetch(baseUrl, '/api/settings/preferences', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ defaultProvider, expectedVersion }),
+  });
 }
 
 export interface SolveOptions {
@@ -70,15 +197,6 @@ export async function solveWithBackend({
   byokKey,
   signal,
 }: SolveOptions): Promise<SolveResponse> {
-  const cleanBase = normalizeBaseUrl(baseUrl);
-  if (!cleanBase) {
-    throw new ApiClientError(
-      'No backend API URL is configured. Set VITE_API_BASE_URL or enter your backend URL in Workspace Settings.',
-      0,
-      'NO_BACKEND_URL'
-    );
-  }
-
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
@@ -87,35 +205,10 @@ export async function solveWithBackend({
     headers['X-Provider-Api-Key'] = byokKey.trim();
   }
 
-  let response: Response;
-  try {
-    response = await fetch(`${cleanBase}/api/solve`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(request),
-      cache: 'no-store',
-      signal,
-    });
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
-      throw err;
-    }
-    throw new ApiClientError(
-      `Failed to connect to ${cleanBase}/api/solve. Verify the backend is running and allows this origin via CORS.`,
-      0,
-      'NETWORK_ERROR'
-    );
-  }
-
-  const body = (await response.json().catch(() => ({}))) as SolveResponse & ApiErrorBody;
-
-  if (!response.ok) {
-    throw new ApiClientError(
-      body.error?.message ?? `Request failed with HTTP ${response.status}.`,
-      response.status,
-      body.error?.code ?? 'REQUEST_FAILED'
-    );
-  }
-
-  return body;
+  return apiFetch<SolveResponse>(baseUrl, '/api/solve', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(request),
+    signal,
+  });
 }

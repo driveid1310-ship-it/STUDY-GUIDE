@@ -69,7 +69,9 @@ export async function solveQuestion(
     'Content-Type': 'application/json',
     'X-Client-Id': prefs.clientId,
   };
-  if (prefs.byokKey) {
+  if (prefs.authToken) {
+    headers['Authorization'] = `Bearer ${prefs.authToken}`;
+  } else if (prefs.byokKey) {
     headers['X-Provider-Api-Key'] = prefs.byokKey;
   }
 
@@ -77,6 +79,7 @@ export async function solveQuestion(
     const res = await fetch(url, {
       method: 'POST',
       headers,
+      credentials: 'include',
       cache: 'no-store',
       signal,
       body: JSON.stringify({
@@ -112,4 +115,70 @@ export async function solveQuestion(
   } finally {
     clearTimeout(timer);
   }
+}
+
+export interface ExtensionAuthUser {
+  id: string;
+  email: string;
+  name: string;
+  defaultProvider: ProviderId;
+  settingsVersion: number;
+}
+
+export interface ExtensionSettingsResponse {
+  defaultProvider: ProviderId;
+  settingsVersion: number;
+  providers: Array<{
+    id: ProviderId;
+    label: string;
+    connected: boolean;
+    keyHint: string | null;
+    status: 'connected' | 'invalid' | 'disconnected';
+  }>;
+}
+
+export async function fetchExtensionAuthMe(
+  backendUrl: string,
+  authToken?: string
+): Promise<{ authenticated: boolean; user: ExtensionAuthUser | null }> {
+  const headers: Record<string, string> = {};
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+  const res = await fetch(`${backendUrl.replace(/\/+$/, '')}/api/auth/me`, {
+    method: 'GET',
+    headers,
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (!res.ok) return { authenticated: false, user: null };
+  return (await res.json()) as { authenticated: boolean; user: ExtensionAuthUser | null };
+}
+
+export async function fetchExtensionSyncedSettings(
+  backendUrl: string,
+  authToken?: string
+): Promise<ExtensionSettingsResponse | null> {
+  const headers: Record<string, string> = {};
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+  const res = await fetch(`${backendUrl.replace(/\/+$/, '')}/api/settings`, {
+    method: 'GET',
+    headers,
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (!res.ok) return null;
+  return (await res.json()) as ExtensionSettingsResponse;
+}
+
+export async function logoutExtensionSession(
+  backendUrl: string,
+  authToken?: string
+): Promise<void> {
+  const headers: Record<string, string> = {};
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+  await fetch(`${backendUrl.replace(/\/+$/, '')}/api/auth/logout`, {
+    method: 'POST',
+    headers,
+    credentials: 'include',
+    cache: 'no-store',
+  }).catch(() => {});
 }

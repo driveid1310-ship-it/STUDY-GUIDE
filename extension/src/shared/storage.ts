@@ -1,4 +1,4 @@
-import { DEFAULT_BACKEND_URL, STORAGE_ALLOWLIST } from './constants';
+import { DEFAULT_BACKEND_URL, DEFAULT_WEB_APP_URL, STORAGE_ALLOWLIST } from './constants';
 import type { StudyGuidePreferences } from './types';
 
 function generateClientId(): string {
@@ -11,8 +11,10 @@ export function getDefaultPreferences(): StudyGuidePreferences {
   return {
     mode: 'mcq',
     backendUrl: DEFAULT_BACKEND_URL,
+    webAppUrl: DEFAULT_WEB_APP_URL,
     provider: 'gemini',
     byokKey: '',
+    authToken: '',
     enabled: true,
     clientId: generateClientId(),
   };
@@ -34,8 +36,12 @@ export function sanitizePreferencePatch(
       clean.provider = value;
     } else if (key === 'backendUrl' && typeof value === 'string') {
       clean.backendUrl = value.trim().replace(/\/+$/, '') || DEFAULT_BACKEND_URL;
+    } else if (key === 'webAppUrl' && typeof value === 'string') {
+      clean.webAppUrl = value.trim().replace(/\/+$/, '') || DEFAULT_WEB_APP_URL;
     } else if (key === 'byokKey' && typeof value === 'string') {
       clean.byokKey = value.trim();
+    } else if (key === 'authToken' && typeof value === 'string') {
+      clean.authToken = value.trim();
     } else if (key === 'enabled' && typeof value === 'boolean') {
       clean.enabled = value;
     } else if (key === 'clientId' && typeof value === 'string' && value.length >= 8) {

@@ -7,7 +7,14 @@ import {
   useState,
 } from 'react';
 import { ModeTabs } from '../components/ModeTabs';
-import { ApiClientError, fetchBackendHealth, solveWithBackend } from '../lib/api';
+import {
+  ApiClientError,
+  type ProviderSettingsItem,
+  fetchBackendHealth,
+  fetchUserSettings,
+  solveWithBackend,
+} from '../lib/api';
+import { useAuth } from '../lib/auth';
 import {
   DEFAULT_API_BASE_URL,
   DEMO_SAMPLES,
@@ -17,7 +24,7 @@ import {
   PROVIDERS,
 } from '../lib/constants';
 import { MarkdownView } from '../lib/markdown';
-import { usePageMeta } from '../lib/router';
+import { Link, usePageMeta } from '../lib/router';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   type AllowedImageMimeType,
@@ -72,11 +79,31 @@ export function AppWorkspacePage() {
   const [attachedImage, setAttachedImage] = useState<AttachedImage | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Connection & settings state (BYOK stays in memory only)
+  const { user, apiBaseUrl: authApiBaseUrl, setApiBaseUrl: setAuthApiBaseUrl } = useAuth();
+  const [syncedProviders, setSyncedProviders] = useState<ProviderSettingsItem[]>([]);
+
+  // Connection & settings state (ephemeral BYOK stays in memory only; prefer /settings encrypted vault)
   const [showSettings, setShowSettings] = useState(false);
-  const [apiBaseUrl, setApiBaseUrl] = useState(DEFAULT_API_BASE_URL);
+  const [apiBaseUrl, setApiBaseUrl] = useState(authApiBaseUrl || DEFAULT_API_BASE_URL);
   const [provider, setProvider] = useState<ProviderId>('gemini');
   const [byokKey, setByokKey] = useState('');
+
+  useEffect(() => {
+    setAuthApiBaseUrl(apiBaseUrl);
+  }, [apiBaseUrl, setAuthApiBaseUrl]);
+
+  useEffect(() => {
+    if (!user || !apiBaseUrl) {
+      setSyncedProviders([]);
+      return;
+    }
+    fetchUserSettings(apiBaseUrl)
+      .then((data) => {
+        setSyncedProviders(data.providers);
+        setProvider(data.defaultProvider);
+      })
+      .catch(() => {});
+  }, [user, apiBaseUrl]);
 
   // Backend health state
   const [backendStatus, setBackendStatus] = useState<BackendStatus>('checking');
@@ -329,9 +356,13 @@ export function AppWorkspacePage() {
 
   const modeMeta = MODES.find((m) => m.id === mode);
 
+  const hasSyncedConnection = syncedProviders.some((p) => p.connected);
+
   const statusBadge = (() => {
     if (demoMode) return <span className="tag-pill tag-pill-warn">Demo Mode (Sample Data)</span>;
-    if (backendStatus === 'ready') return <span className="tag-pill tag-pill-ok">Live Backend Ready</span>;
+    if (backendStatus === 'ready' || (user && hasSyncedConnection)) {
+      return <span className="tag-pill tag-pill-ok">Live Backend Ready</span>;
+    }
     if (backendStatus === 'unconfigured') return <span className="tag-pill tag-pill-warn">Provider Key Missing</span>;
     if (backendStatus === 'checking') return <span className="tag-pill">Checking Backend…</span>;
     return <span className="tag-pill tag-pill-danger">Backend Offline</span>;
@@ -354,6 +385,9 @@ export function AppWorkspacePage() {
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <Link to="/settings" className="btn btn-secondary btn-sm">
+              {user ? 'API Settings' : 'Sign In / API Keys'}
+            </Link>
             <button
               type="button"
               className={`btn btn-sm ${demoMode ? 'btn-primary' : 'btn-secondary'}`}
@@ -457,10 +491,16 @@ export function AppWorkspacePage() {
                 onChange={(e) => setProvider(e.target.value as ProviderId)}
               >
                 {PROVIDERS.map((p) => {
+                  const synced = syncedProviders.find((sp) => sp.id === p.id);
                   const status = health?.providers.find((hp) => hp.id === p.id);
+                  const labelSuffix = synced?.connected
+                    ? ` (synced ${synced.keyHint ?? 'key'})`
+                    : status?.configured
+                      ? ' (server key)'
+                      : ' (not connected)';
                   return (
                     <option key={p.id} value={p.id}>
-                      {p.label}{status ? (status.configured ? ' (configured)' : ' (no server key)') : ''}
+                      {p.label}{labelSuffix}
                     </option>
                   );
                 })}

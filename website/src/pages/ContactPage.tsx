@@ -3,8 +3,8 @@ import { usePageMeta } from '../lib/router';
 
 export function ContactPage() {
   usePageMeta(
-    'Contact & Feedback — STUDY GUIDE',
-    'Report bugs, request features, or reach the STUDY GUIDE repository maintainers.'
+    'Contact & Feedback — Study Guide',
+    'Report bugs, request features, or reach the Study Guide repository maintainers.'
   );
 
   const [name, setName] = useState('');
@@ -45,14 +45,14 @@ export function ContactPage() {
           <span className="kicker">Contact &amp; Feedback</span>
           <h1>Found a bug or have an idea?</h1>
           <p>
-            STUDY GUIDE is developed in the open on GitHub. Because this site does not run a
+            Study Guide is developed in the open on GitHub. Because this site does not run a
             contact-form database, submitting below formats your note so you can copy it or open a
             GitHub issue directly.
           </p>
         </div>
       </section>
 
-      <section className="section">
+      <section className="section band-blush">
         <div className="container-narrow">
           <div className="workspace-panel">
             <form className="form-stack" onSubmit={handleSubmit} noValidate>
@@ -95,7 +95,7 @@ export function ContactPage() {
                 <textarea
                   id="contact-message"
                   className="text-area"
-                  style={{ minHeight: 140 }}
+                  style={{ minHeight: 150 }}
                   placeholder="Describe the issue, expected behavior, or suggestion..."
                   value={message}
                   onChange={(e) => {

@@ -2,8 +2,8 @@ import { usePageMeta } from '../lib/router';
 
 export function PrivacyPage() {
   usePageMeta(
-    'Privacy & Data Handling — STUDY GUIDE',
-    'Transparent breakdown of STUDY GUIDE zero-history architecture, storage allowlist, temporary image processing, BYOK trade-offs, and third-party provider retention.'
+    'Privacy & Data Handling — Study Guide',
+    'Transparent breakdown of Study Guide zero-history architecture, storage allowlist, temporary image processing, BYOK trade-offs, and third-party provider retention.'
   );
 
   return (
@@ -13,17 +13,17 @@ export function PrivacyPage() {
           <span className="kicker">Privacy &amp; Data Handling</span>
           <h1>No question history. No answer logs. Clear disclosures.</h1>
           <p>
-            STUDY GUIDE is engineered to minimize data retention on both the browser and the
-            backend — and to be completely transparent about third-party AI provider policies.
+            Study Guide is engineered to minimize data retention in both the browser and the
+            backend — and to speak plainly about third-party AI provider policies.
           </p>
         </div>
       </section>
 
-      <section className="section">
+      <section className="section band-ivory">
         <div className="container">
-          <div className="matrix-grid">
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">01 / BROWSER</span>
+          <div className="ruled-grid-2">
+            <div className="ruled-cell">
+              <span className="ruled-cell-index">01 / BROWSER</span>
               <h3>Zero Question or Answer History</h3>
               <p>
                 Neither the web workspace (<code>/app</code>) nor the Chrome extension writes
@@ -32,8 +32,8 @@ export function PrivacyPage() {
                 memory only and is cleared on reset or close.
               </p>
             </div>
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">02 / EXTENSION ALLOWLIST</span>
+            <div className="ruled-cell">
+              <span className="ruled-cell-index">02 / EXTENSION ALLOWLIST</span>
               <h3>Only 6 Keys Permitted in Chrome Storage</h3>
               <p>
                 <code>STORAGE_ALLOWLIST</code> strictly strips every key outside:{' '}
@@ -41,8 +41,8 @@ export function PrivacyPage() {
                 <code>byokKey</code>, <code>enabled</code>, and <code>clientId</code>.
               </p>
             </div>
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">03 / IMAGES</span>
+            <div className="ruled-cell">
+              <span className="ruled-cell-index">03 / IMAGES</span>
               <h3>Temporary In-Memory Image Handling</h3>
               <p>
                 Uploaded study diagrams are read directly in memory, encoded for the active request,
@@ -50,8 +50,8 @@ export function PrivacyPage() {
                 cleared, or unmounted.
               </p>
             </div>
-            <div className="matrix-cell">
-              <span className="matrix-cell-index">04 / BACKEND LOGGING</span>
+            <div className="ruled-cell">
+              <span className="ruled-cell-index">04 / BACKEND LOGGING</span>
               <h3>Content-Redacted Structured Logs</h3>
               <p>
                 The server logger explicitly redacts keys like <code>question</code>,{' '}
@@ -62,8 +62,8 @@ export function PrivacyPage() {
             </div>
           </div>
 
-          <div className="callout callout-warn" style={{ marginTop: 28 }}>
-            <strong>Third-party AI provider retention disclosure:</strong> STUDY GUIDE itself does
+          <div className="callout callout-warn" style={{ marginTop: 32 }}>
+            <strong>Third-party AI provider retention disclosure:</strong> Study Guide itself does
             not store your questions, answers, or images. However, when you submit a query, that
             payload is sent to your selected AI provider (<strong>Google Gemini</strong>,{' '}
             <strong>Anthropic</strong>, or <strong>OpenAI</strong>) to generate a response.

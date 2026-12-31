@@ -31,14 +31,14 @@ export function InteractiveDemo() {
     <div className="demo-frame">
       <div className="demo-topbar">
         <ModeTabs value={mode} onChange={handleModeChange} ariaLabel="Interactive demonstration mode" />
-        <span className="badge badge-warn">Sample Demonstration (Static Preview)</span>
+        <span className="badge badge-warn">Sample Demonstration · Static Preview</span>
       </div>
 
       <div className="demo-body">
         <div className="demo-pane demo-pane-left">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span className="kicker">Choose a sample prompt</span>
-            <p style={{ fontSize: 13 }}>{modeMeta?.tagline} {modeMeta?.outputStyle}.</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span className="kicker">Select a Specimen</span>
+            <p style={{ fontSize: 13.5 }}>{modeMeta?.tagline} {modeMeta?.outputStyle}.</p>
           </div>
 
           <div className="sample-list">
@@ -57,7 +57,7 @@ export function InteractiveDemo() {
 
           {activeSample && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--oxblood)' }}>
                 Prompt sent to mode router
               </span>
               <div className="demo-prompt-box">{activeSample.prompt}</div>
@@ -66,15 +66,15 @@ export function InteractiveDemo() {
         </div>
 
         <div className="demo-pane">
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingBottom: 14, borderBottom: '1px solid var(--sand)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span className="badge badge-accent">{modeMeta?.label}</span>
+              <span className="badge badge-burgundy">{modeMeta?.label}</span>
               {activeSample?.detectedType && (
                 <span className="badge">Detected: {activeSample.detectedType}</span>
               )}
             </div>
             <Link to="/app" className="btn btn-secondary btn-sm">
-              Try Live Workspace →
+              Open Live Workspace →
             </Link>
           </div>
 
@@ -88,9 +88,9 @@ export function InteractiveDemo() {
           )}
 
           {activeSample && (
-            <div className="callout" style={{ fontSize: 12.5, padding: '10px 14px' }}>
-              {activeSample.note} To run real AI queries through the configured backend, open{' '}
-              <Link to="/app" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>
+            <div className="callout" style={{ fontSize: 13, padding: '12px 16px' }}>
+              {activeSample.note} To run real AI queries through your configured backend, open{' '}
+              <Link to="/app" style={{ color: 'var(--burgundy)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3 }}>
                 /app
               </Link>
               .

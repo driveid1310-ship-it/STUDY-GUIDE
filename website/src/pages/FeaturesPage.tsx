@@ -1,6 +1,8 @@
 import { MODES } from '../lib/constants';
 import { Link, usePageMeta } from '../lib/router';
 
+const ROMAN = ['I', 'II', 'III', 'IV'];
+
 const CAPABILITIES = [
   {
     code: 'F01',
@@ -36,8 +38,8 @@ const CAPABILITIES = [
 
 export function FeaturesPage() {
   usePageMeta(
-    'Features — STUDY GUIDE',
-    'Complete breakdown of STUDY GUIDE response modes, image support, cancellation, syntax highlighting, and privacy-first controls.'
+    'Features — Study Guide',
+    'Complete breakdown of Study Guide response modes, image support, cancellation, syntax highlighting, and privacy-first controls.'
   );
 
   return (
@@ -45,51 +47,51 @@ export function FeaturesPage() {
       <section className="page-hero">
         <div className="container">
           <span className="kicker">Features</span>
-          <h1>Every capability built for speed, accuracy, and restraint.</h1>
+          <h1>Every capability designed for precision and restraint.</h1>
           <p>
             No bloated chat feeds, no gamified streaks, no answer-key databases. Just the tools
-            needed to solve questions and understand concepts clearly.
+            needed to solve problems and understand concepts clearly.
           </p>
         </div>
       </section>
 
-      <section className="section">
+      <section className="section band-blush">
         <div className="container">
           <div className="section-header">
             <span className="kicker">Response Modes</span>
             <h2 className="section-title">Four distinct modes of output.</h2>
           </div>
-          <div className="matrix-grid">
+          <div className="editorial-ledger">
             {MODES.map((m, i) => (
-              <div key={m.id} className="matrix-cell">
-                <span className="matrix-cell-index">0{i + 1} / {m.shortLabel.toUpperCase()}</span>
-                <h3>{m.label}</h3>
-                <p>{m.description}</p>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--accent)', marginTop: 8 }}>
-                  Contract: {m.outputStyle}
-                </span>
+              <div key={m.id} className="ledger-row">
+                <span className="ledger-index">{ROMAN[i] ?? i + 1}. {m.shortLabel.toUpperCase()}</span>
+                <h3 className="ledger-title">{m.label}</h3>
+                <div className="ledger-body">
+                  <p>{m.description}</p>
+                  <span className="ledger-meta">Contract: {m.outputStyle}</span>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section">
+      <section className="section band-ivory">
         <div className="container">
           <div className="section-header">
             <span className="kicker">Engineering Capabilities</span>
-            <h2 className="section-title">Built to stay reliable during real study sessions.</h2>
+            <h2 className="section-title">Built to stay dependable during real study sessions.</h2>
           </div>
-          <div className="matrix-grid">
+          <div className="ruled-grid-2">
             {CAPABILITIES.map((c) => (
-              <div key={c.code} className="matrix-cell">
-                <span className="matrix-cell-index">{c.code}</span>
+              <div key={c.code} className="ruled-cell">
+                <span className="ruled-cell-index">{c.code}</span>
                 <h3>{c.title}</h3>
                 <p>{c.body}</p>
               </div>
             ))}
           </div>
-          <div style={{ marginTop: 28 }}>
+          <div style={{ marginTop: 36 }}>
             <Link to="/app" className="btn btn-primary">
               Test Modes in /app →
             </Link>

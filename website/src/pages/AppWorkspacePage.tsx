@@ -338,17 +338,17 @@ export function AppWorkspacePage() {
   })();
 
   return (
-    <section className="section" style={{ borderTop: 'none', paddingBlock: '36px 80px' }}>
+    <section className="section band-parchment" style={{ borderTop: 'none', paddingBlock: '40px 84px' }}>
       <div className="container">
         <div className="workspace-header">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-              <h1 style={{ fontSize: 'clamp(1.4rem, 2.5vw, 1.9rem)', fontWeight: 700 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+              <h1 style={{ fontSize: 'clamp(1.7rem, 2.8vw, 2.25rem)', fontWeight: 500, color: 'var(--oxblood)' }}>
                 AI Study Workspace
               </h1>
               {statusBadge}
             </div>
-            <p style={{ fontSize: 13.5 }}>
+            <p style={{ fontSize: 13.5, color: 'var(--espresso-muted)' }}>
               Temporary in-memory session · No question, answer, or image history is stored.
             </p>
           </div>
@@ -497,7 +497,7 @@ export function AppWorkspacePage() {
             <div>
               <label htmlFor="ws-question" className="field-label" style={{ marginBottom: 8 }}>
                 <span>Question or Prompt</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--text-faint)' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--espresso-faint)' }}>
                   {question.length.toLocaleString()} / {MAX_QUESTION_CHARS.toLocaleString()}
                 </span>
               </label>
@@ -552,10 +552,10 @@ export function AppWorkspacePage() {
                   className="image-preview-thumb"
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--oxblood)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {attachedImage.name}
                   </div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--text-muted)' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--espresso-muted)' }}>
                     {attachedImage.payload.mimeType} · {formatBytes(attachedImage.size)} · memory only
                   </div>
                 </div>
@@ -599,7 +599,7 @@ export function AppWorkspacePage() {
           <div className="workspace-panel">
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>Response</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--oxblood)' }}>Response</span>
                 {result && (
                   <span className="badge badge-accent">
                     {result.provider} · {result.accessMode}
@@ -678,7 +678,7 @@ export function AppWorkspacePage() {
                       gap: '8px 18px',
                       fontFamily: 'var(--font-mono)',
                       fontSize: 11.5,
-                      color: 'var(--text-faint)',
+                      color: 'var(--espresso-faint)',
                     }}
                   >
                     <span>Model: {result.model}</span>

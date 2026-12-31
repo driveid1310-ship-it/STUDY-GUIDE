@@ -1,4 +1,4 @@
-# Deployment Guide — STUDY GUIDE
+# Deployment Guide — OCRYX
 
 > Do not deploy or publish without explicit authorization and real credentials configured in a secret manager.
 

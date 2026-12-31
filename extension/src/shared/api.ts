@@ -48,7 +48,7 @@ export async function checkBackendHealth(
     if (err instanceof ApiClientError) throw err;
     throw new ApiClientError(
       'BACKEND_UNREACHABLE',
-      'Cannot reach Study Guide backend. Make sure the server is running.'
+      'Cannot reach OCRYX backend. Make sure the server is running.'
     );
   } finally {
     clearTimeout(timer);
@@ -107,7 +107,7 @@ export async function solveQuestion(
     }
     throw new ApiClientError(
       'NETWORK_ERROR',
-      'Network error contacting the Study Guide backend.'
+      'Network error contacting the OCRYX backend.'
     );
   } finally {
     clearTimeout(timer);

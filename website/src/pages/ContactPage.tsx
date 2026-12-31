@@ -3,8 +3,8 @@ import { usePageMeta } from '../lib/router';
 
 export function ContactPage() {
   usePageMeta(
-    'Contact & Feedback — STUDY GUIDE',
-    'Report bugs, request features, or reach the STUDY GUIDE repository maintainers.'
+    'Contact & Feedback — OCRYX',
+    'Report bugs, request features, or reach the OCRYX repository maintainers.'
   );
 
   const [name, setName] = useState('');
@@ -45,7 +45,7 @@ export function ContactPage() {
           <span className="micro-label micro-label-red">01 — Contact</span>
           <h1>Found a Bug or Have an Idea?</h1>
           <p>
-            Study Guide is developed in the open on GitHub. Because this site does not run a
+            OCRYX is developed in the open on GitHub. Because this site does not run a
             contact-form database, submitting below formats your note to copy or paste directly into
             a GitHub issue.
           </p>

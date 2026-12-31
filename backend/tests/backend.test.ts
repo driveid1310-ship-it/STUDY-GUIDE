@@ -57,14 +57,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('STUDY GUIDE Backend — Health & Providers', () => {
+describe('OCRYX Backend — Health & Providers', () => {
   it('returns health status with no-history guarantee and cache-control headers', async () => {
     const { app } = createApp({ config: makeTestConfig(), registry: makeMockRegistry() });
     const res = await request(app).get('/api/health');
 
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
-    expect(res.body.service).toBe('study-guide-api');
+    expect(res.body.service).toBe('ocryx-api');
     expect(res.body.historyStored).toBe(false);
     expect(res.body.aiConfigured).toBe(true);
     expect(res.headers['cache-control']).toContain('no-store');
@@ -83,7 +83,7 @@ describe('STUDY GUIDE Backend — Health & Providers', () => {
   });
 });
 
-describe('STUDY GUIDE Backend — Validation & Mode Routing', () => {
+describe('OCRYX Backend — Validation & Mode Routing', () => {
   it('rejects empty question without an image', async () => {
     const { app } = createApp({ config: makeTestConfig(), registry: makeMockRegistry() });
     const res = await request(app).post('/api/solve').send({ mode: 'mcq', question: '   ' });
@@ -164,7 +164,7 @@ describe('STUDY GUIDE Backend — Validation & Mode Routing', () => {
   });
 });
 
-describe('STUDY GUIDE Backend — BYOK & Unconfigured Providers', () => {
+describe('OCRYX Backend — BYOK & Unconfigured Providers', () => {
   it('returns 503 when server key is missing and no BYOK key is supplied', async () => {
     const { app } = createApp({ config: makeTestConfig(), registry: makeMockRegistry() });
     const res = await request(app)
@@ -189,7 +189,7 @@ describe('STUDY GUIDE Backend — BYOK & Unconfigured Providers', () => {
   });
 });
 
-describe('STUDY GUIDE Backend — Rate Limiting & Daily Quota', () => {
+describe('OCRYX Backend — Rate Limiting & Daily Quota', () => {
   it('enforces per-window rate limits and returns Retry-After', async () => {
     const limiter = new UsageLimiter(60000, 2, 10);
     const { app } = createApp({
@@ -246,7 +246,7 @@ describe('STUDY GUIDE Backend — Rate Limiting & Daily Quota', () => {
   });
 });
 
-describe('STUDY GUIDE Backend — Privacy Logger', () => {
+describe('OCRYX Backend — Privacy Logger', () => {
   it('redacts forbidden content and secret keys from logs', () => {
     const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
     logger.info('test_event', {
@@ -266,7 +266,7 @@ describe('STUDY GUIDE Backend — Privacy Logger', () => {
   });
 });
 
-describe('STUDY GUIDE Backend — Provider Adapters (Mocked Fetch)', () => {
+describe('OCRYX Backend — Provider Adapters (Mocked Fetch)', () => {
   it('GeminiAdapter calls official generateContent endpoint with x-goog-api-key header', async () => {
     const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
       expect(url).toBe(

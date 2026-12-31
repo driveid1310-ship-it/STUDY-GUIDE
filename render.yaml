@@ -1,8 +1,8 @@
-# Render Blueprint for STUDY GUIDE Backend API (do NOT deploy without authorization)
+# Render Blueprint for OCRYX Backend API (do NOT deploy without authorization)
 # Deploy via Render Dashboard -> New -> Blueprint, then fill secret values in Render.
 services:
   - type: web
-    name: study-guide-api
+    name: ocryx-api
     runtime: node
     plan: free
     region: oregon

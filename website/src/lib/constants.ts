@@ -156,7 +156,7 @@ function createRequestGuard() {
 - Each new request increments \`latestId\`.
 - When an earlier promise resolves after a newer request starts, \`isCurrent(id)\` returns \`false\` and the stale payload is discarded.
 - Pair with \`AbortController\` to cancel in-flight network traffic as well.`,
-    note: 'Sample demonstration only — the same guard pattern is used inside STUDY GUIDE itself.',
+    note: 'Sample demonstration only — the same guard pattern is used inside OCRYX itself.',
   },
   // Explanation
   {

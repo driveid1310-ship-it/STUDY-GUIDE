@@ -10,7 +10,7 @@ export function createHealthRouter(config: AppConfig, registry: ProviderRegistry
     const anyConfigured = providers.some((p) => p.configured);
     res.json({
       status: 'ok',
-      service: 'study-guide-api',
+      service: 'ocryx-api',
       version: '1.0.0',
       defaultProvider: config.defaultProvider,
       aiConfigured: anyConfigured,

@@ -1,8 +1,8 @@
-# Privacy Policy & No-History Architecture — STUDY GUIDE
+# Privacy Policy & No-History Architecture — OCRYX
 
-## Zero-History Guarantee (Study Guide Layer)
+## Zero-History Guarantee (OCRYX Layer)
 
-STUDY GUIDE does **not** maintain:
+OCRYX does **not** maintain:
 - Chat history
 - Question history
 - Answer history
@@ -22,7 +22,7 @@ STUDY GUIDE does **not** maintain:
 ## What Is Transmitted
 
 When you submit a question:
-1. The extension sends your `mode`, `question`, optional `image` (base64), and preferred `provider` over HTTP(S) to your configured Study Guide backend (`POST /api/solve`).
+1. The extension sends your `mode`, `question`, optional `image` (base64), and preferred `provider` over HTTP(S) to your configured OCRYX backend (`POST /api/solve`).
 2. The backend forwards the prompt (and optional image) to the selected AI provider (`gemini`, `anthropic`, or `openai`).
 3. Responses are returned with `Cache-Control: no-store, no-cache, must-revalidate, private`.
 4. Only the selected question and optional attached image are transmitted — never complete web pages or full documents.
@@ -37,7 +37,7 @@ Question text, answers, image bytes, and API keys are explicitly redacted.
 
 ## Third-Party AI Provider Retention
 
-> **Important:** STUDY GUIDE cannot guarantee zero data retention at the third-party AI provider level. Requests transmitted to **Google Gemini**, **Anthropic Claude**, or **OpenAI** are processed under each provider's own API terms, privacy policy, and retention configuration. Review your chosen provider's current API data-handling policy before sending sensitive information.
+> **Important:** OCRYX cannot guarantee zero data retention at the third-party AI provider level. Requests transmitted to **Google Gemini**, **Anthropic Claude**, or **OpenAI** are processed under each provider's own API terms, privacy policy, and retention configuration. Review your chosen provider's current API data-handling policy before sending sensitive information.
 
 ## Unified ON/OFF Toggle & Session Clearing
 
@@ -49,4 +49,4 @@ Pressing `Ctrl+Shift+A` (global Chrome command) or clicking the popup **ON/OFF**
 5. Updates the popup status and action badge to `OFF`.
 6. Pressing `Ctrl+Shift+A` or toggling **ON** again starts a completely fresh empty session — never restoring previous questions or answers.
 
-Disabling Study Guide turns off its active functionality; it does not uninstall the extension and does not claim to hide AI usage from screen-sharing participants or exam monitoring systems.
+Disabling OCRYX turns off its active functionality; it does not uninstall the extension and does not claim to hide AI usage from screen-sharing participants or exam monitoring systems.

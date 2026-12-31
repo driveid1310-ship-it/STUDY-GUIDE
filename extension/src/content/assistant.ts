@@ -150,7 +150,7 @@ export class FloatingAssistant {
     const panel = document.createElement('div');
     panel.className = 'sg-panel';
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'STUDY GUIDE AI Assistant');
+    panel.setAttribute('aria-label', 'OCRYX AI Assistant');
 
     // Header (draggable)
     const header = document.createElement('div');
@@ -160,7 +160,7 @@ export class FloatingAssistant {
     const dot = document.createElement('span');
     dot.className = 'sg-dot';
     const title = document.createElement('span');
-    title.textContent = 'STUDY GUIDE';
+    title.textContent = 'OCRYX';
     brand.append(dot, title);
 
     const actions = document.createElement('div');
@@ -266,7 +266,7 @@ export class FloatingAssistant {
 
     const panicBtn = document.createElement('button');
     panicBtn.className = 'sg-util-btn';
-    panicBtn.title = 'Turn Study Guide OFF and clear session (Ctrl+Shift+A)';
+    panicBtn.title = 'Turn OCRYX OFF and clear session (Ctrl+Shift+A)';
     panicBtn.textContent = 'OFF';
     panicBtn.addEventListener('click', () => this.triggerEmergencyClose());
 

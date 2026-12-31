@@ -9,7 +9,7 @@ export function Footer() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <Link to="/" className="brand-link">
               <BrandMark size={24} />
-              <span>Study Guide</span>
+              <span>OCRYX</span>
             </Link>
             <p style={{ fontSize: 13.5, maxWidth: 280, color: 'var(--text-secondary)' }}>
               Academic AI intelligence for MCQs, step-by-step concepts, and clean code. Zero
@@ -72,7 +72,7 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>© Study Guide — AI-only academic platform. No answer-key database.</span>
+          <span>© OCRYX — AI-only academic platform. No answer-key database.</span>
           <span>Toggle extension: Ctrl+Shift+A · Provider retention terms apply.</span>
         </div>
       </div>

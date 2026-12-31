@@ -3,8 +3,8 @@ import { Link, usePageMeta } from '../lib/router';
 
 export function ProductPage() {
   usePageMeta(
-    'Product — STUDY GUIDE',
-    'Overview of the STUDY GUIDE web workspace and Chrome Manifest V3 extension with single-shortcut Ctrl+Shift+A toggle.'
+    'Product — OCRYX',
+    'Overview of the OCRYX web workspace and Chrome Manifest V3 extension with single-shortcut Ctrl+Shift+A toggle.'
   );
 
   return (
@@ -14,7 +14,7 @@ export function ProductPage() {
           <span className="micro-label micro-label-red">01 — Product</span>
           <h1>Two Surfaces. One Privacy-First Engine.</h1>
           <p>
-            Study Guide pairs a full-width web desk at <code>/app</code> with a Shadow-DOM Chrome
+            OCRYX pairs a full-width web desk at <code>/app</code> with a Shadow-DOM Chrome
             Manifest V3 extension. Both share the same mode router, image validation, and
             zero-history backend.
           </p>
@@ -51,7 +51,7 @@ export function ProductPage() {
               </p>
               <div className="callout callout-warn" style={{ fontSize: 13 }}>
                 <strong>Google Docs note:</strong> Google Docs renders text on a canvas. When direct
-                extraction is unavailable, Study Guide displays a manual <code>Ctrl+C</code>{' '}
+                extraction is unavailable, OCRYX displays a manual <code>Ctrl+C</code>{' '}
                 copy/paste fallback.
               </div>
             </div>

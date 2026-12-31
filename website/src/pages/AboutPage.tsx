@@ -2,8 +2,8 @@ import { Link, usePageMeta } from '../lib/router';
 
 export function AboutPage() {
   usePageMeta(
-    'About — STUDY GUIDE',
-    'Product vision and principles behind STUDY GUIDE: focused AI-only assistance for serious students and developers.'
+    'About — OCRYX',
+    'Product vision and principles behind OCRYX: focused AI-only assistance for serious students and developers.'
   );
 
   return (
@@ -14,7 +14,7 @@ export function AboutPage() {
           <h1>Precision Over Noise. Intelligence Over Spectacle.</h1>
           <p>
             Most study platforms wrap a generic chat box inside cluttered feeds and persistent
-            history logs. Study Guide takes the opposite approach: strict response contracts,
+            history logs. OCRYX takes the opposite approach: strict response contracts,
             deliberate typography, and hard privacy boundaries.
           </p>
         </div>

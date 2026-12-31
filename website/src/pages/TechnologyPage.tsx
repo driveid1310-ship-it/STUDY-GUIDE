@@ -3,8 +3,8 @@ import { usePageMeta } from '../lib/router';
 
 export function TechnologyPage() {
   usePageMeta(
-    'Technology & Architecture — STUDY GUIDE',
-    'System architecture, API contracts, security middleware, and multi-provider adapters powering STUDY GUIDE.'
+    'Technology & Architecture — OCRYX',
+    'System architecture, API contracts, security middleware, and multi-provider adapters powering OCRYX.'
   );
 
   return (

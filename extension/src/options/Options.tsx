@@ -63,7 +63,7 @@ export function Options() {
         <div className="sg-opt-brand">
           <span className="sg-opt-dot" />
           <div>
-            <h1>STUDY GUIDE — Settings</h1>
+            <h1>OCRYX — Settings</h1>
             <p className="sg-opt-sub">Your Intelligent AI Study Companion · Privacy-first configuration</p>
           </div>
         </div>
@@ -77,7 +77,7 @@ export function Options() {
       <section className="sg-card">
         <h2>Backend & Connectivity</h2>
         <div className="sg-field">
-          <label htmlFor="backend-url">Study Guide API URL</label>
+          <label htmlFor="backend-url">OCRYX API URL</label>
           <div className="sg-row">
             <input
               id="backend-url"
@@ -160,11 +160,11 @@ export function Options() {
       <section className="sg-card">
         <h2>Optional Bring Your Own Key (BYOK)</h2>
         <div className="sg-warn-box">
-          By default, Study Guide uses your backend server&apos;s API keys (owner-funded mode). Only
+          By default, OCRYX uses your backend server&apos;s API keys (owner-funded mode). Only
           enter a personal key if your backend has <code>ALLOW_BYOK=true</code> and you trust the
           backend URL above. Your key is stored locally in <code>chrome.storage.local</code> and
           forwarded only via the <code>X-Provider-Api-Key</code> request header. It is never logged
-          or stored by the Study Guide backend.
+          or stored by the OCRYX backend.
         </div>
         <div className="sg-field">
           <label htmlFor="byok-key">Personal Provider API Key (Optional)</label>
@@ -189,7 +189,7 @@ export function Options() {
       <section className="sg-card">
         <h2>Keyboard Toggle</h2>
         <p className="sg-note">
-          STUDY GUIDE registers <strong>one</strong> global Chrome shortcut to toggle the entire
+          OCRYX registers <strong>one</strong> global Chrome shortcut to toggle the entire
           extension ON and OFF (customizable at <code>chrome://extensions/shortcuts</code>):
         </p>
         <ul className="sg-privacy-list">
@@ -203,13 +203,13 @@ export function Options() {
           <li>
             <strong>Chrome conflict note:</strong> Some Chrome builds assign{' '}
             <span className="sg-kbd">Ctrl+Shift+A</span> to <em>Tab Search</em>. If Chrome does not
-            deliver it to Study Guide, reassign it at <code>chrome://extensions/shortcuts</code>.
+            deliver it to OCRYX, reassign it at <code>chrome://extensions/shortcuts</code>.
           </li>
         </ul>
 
         {!prefs.enabled && (
           <div className="sg-row">
-            <span className="sg-note">Study Guide is currently OFF.</span>
+            <span className="sg-note">OCRYX is currently OFF.</span>
             <button
               type="button"
               className="sg-btn-primary"

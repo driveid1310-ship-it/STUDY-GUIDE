@@ -159,7 +159,7 @@ export function Popup() {
         },
       });
 
-      // Discard late responses if Study Guide was turned OFF or restarted
+      // Discard late responses if OCRYX was turned OFF or restarted
       if (!enabledRef.current || sessionVersionRef.current !== reqVersion) {
         return;
       }
@@ -195,13 +195,13 @@ export function Popup() {
         <header className="sg-header">
           <div className="sg-brand">
             <span className="sg-brand-dot" style={{ background: '#9AA7B2' }} />
-            <span className="sg-brand-name">STUDY GUIDE</span>
+            <span className="sg-brand-name">OCRYX</span>
           </div>
           <button
             type="button"
             className="sg-power-toggle off"
             aria-pressed={false}
-            aria-label="Toggle Study Guide ON"
+            aria-label="Toggle OCRYX ON"
             onClick={() => handleSetEnabled(true)}
             title="Shortcut: Ctrl+Shift+A"
           >
@@ -210,7 +210,7 @@ export function Popup() {
           </button>
         </header>
         <div className="sg-paused-screen">
-          <div className="sg-paused-title">Study Guide is OFF</div>
+          <div className="sg-paused-title">OCRYX is OFF</div>
           <p className="sg-paused-desc">
             Active session cleared: temporary questions, answers, and image data were wiped and
             pending requests were cancelled. Press <strong>Ctrl+Shift+A</strong> or toggle ON to
@@ -233,7 +233,7 @@ export function Popup() {
       <header className="sg-header">
         <div className="sg-brand">
           <span className="sg-brand-dot" />
-          <span className="sg-brand-name">STUDY GUIDE</span>
+          <span className="sg-brand-name">OCRYX</span>
           <span
             className={`sg-status-pill ${health === 'ok' ? 'ok' : health === 'error' ? 'err' : ''}`}
             title={
@@ -253,7 +253,7 @@ export function Popup() {
             type="button"
             className="sg-power-toggle on"
             aria-pressed={true}
-            aria-label="Toggle Study Guide OFF"
+            aria-label="Toggle OCRYX OFF"
             onClick={() => handleSetEnabled(false)}
             title="Deactivate and clear session (Ctrl+Shift+A)"
           >

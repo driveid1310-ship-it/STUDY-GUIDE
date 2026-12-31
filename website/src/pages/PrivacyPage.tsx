@@ -2,8 +2,8 @@ import { usePageMeta } from '../lib/router';
 
 export function PrivacyPage() {
   usePageMeta(
-    'Privacy & Data Handling — STUDY GUIDE',
-    'Transparent breakdown of STUDY GUIDE zero-history architecture, storage allowlist, temporary image processing, BYOK trade-offs, and third-party provider retention.'
+    'Privacy & Data Handling — OCRYX',
+    'Transparent breakdown of OCRYX zero-history architecture, storage allowlist, temporary image processing, BYOK trade-offs, and third-party provider retention.'
   );
 
   return (
@@ -60,7 +60,7 @@ export function PrivacyPage() {
           </div>
 
           <div className="callout callout-warn" style={{ marginTop: 32 }}>
-            <strong>Third-party AI provider retention disclosure:</strong> Study Guide itself does
+            <strong>Third-party AI provider retention disclosure:</strong> OCRYX itself does
             not store your questions, answers, or images. However, when you submit a query, that
             payload is sent to your selected AI provider (<strong>Google Gemini</strong>,{' '}
             <strong>Anthropic</strong>, or <strong>OpenAI</strong>) to generate a response.

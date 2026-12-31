@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **STUDY GUIDE** will be documented in this file.
+All notable changes to **OCRYX** will be documented in this file.
 
 ## [1.1.0] — Phase 2: Unified `Ctrl+Shift+A` Toggle & Security Audit
 

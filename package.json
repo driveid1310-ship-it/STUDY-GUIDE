@@ -1,8 +1,8 @@
 {
-  "name": "study-guide",
+  "name": "ocryx",
   "version": "1.0.0",
   "private": true,
-  "description": "STUDY GUIDE — Your Intelligent AI Study Companion (Chrome MV3 Extension, Backend API, and Student Website)",
+  "description": "OCRYX — Your Intelligent AI Study Companion (Chrome MV3 Extension, Backend API, and Student Website)",
   "workspaces": [
     "backend",
     "extension",

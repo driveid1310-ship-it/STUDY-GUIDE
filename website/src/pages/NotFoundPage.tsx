@@ -1,7 +1,7 @@
 import { Link, usePageMeta } from '../lib/router';
 
 export function NotFoundPage() {
-  usePageMeta('404 — STUDY GUIDE', 'The requested route does not exist.');
+  usePageMeta('404 — OCRYX', 'The requested route does not exist.');
 
   return (
     <section className="closing-finale" style={{ borderTop: 'none' }}>

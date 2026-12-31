@@ -5,7 +5,7 @@ import type { ExtensionMessage, SessionState } from '../shared/types';
 
 let activeSolveController: AbortController | null = null;
 
-const CONTEXT_MENU_ID = 'study-guide-ask-selection';
+const CONTEXT_MENU_ID = 'ocryx-ask-selection';
 
 function cancelPendingSolve(): void {
   if (activeSolveController) {
@@ -79,7 +79,7 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: CONTEXT_MENU_ID,
-      title: 'Ask STUDY GUIDE',
+      title: 'Ask OCRYX',
       contexts: ['selection'],
     });
   });
@@ -103,7 +103,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
-  if (command === 'toggle-study-guide') {
+  if (command === 'toggle-ocryx') {
     await sessionManager.toggle();
   }
 });
@@ -179,7 +179,7 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendRe
               ok: false,
               error: {
                 code: 'SESSION_DISABLED',
-                message: 'Study Guide is currently OFF. Press Ctrl+Shift+A or toggle ON to start a fresh session.',
+                message: 'OCRYX is currently OFF. Press Ctrl+Shift+A or toggle ON to start a fresh session.',
               },
             });
             return;
@@ -215,7 +215,7 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendRe
                 ok: false,
                 error: {
                   code: 'SESSION_CANCELLED',
-                  message: 'Request cancelled because Study Guide was turned OFF.',
+                  message: 'Request cancelled because OCRYX was turned OFF.',
                 },
               });
               return;
@@ -240,7 +240,7 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendRe
         case 'OPEN_ASSISTANT': {
           const state = await sessionManager.hydrate();
           if (!state.enabled) {
-            sendResponse({ ok: false, error: { code: 'SESSION_DISABLED', message: 'Study Guide is OFF.' } });
+            sendResponse({ ok: false, error: { code: 'SESSION_DISABLED', message: 'OCRYX is OFF.' } });
             return;
           }
           await sendToCurrentTab(message);

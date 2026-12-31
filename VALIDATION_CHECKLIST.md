@@ -1,4 +1,4 @@
-# STUDY GUIDE — Real-World Validation Checklist
+# OCRYX — Real-World Validation Checklist
 
 This document clearly separates **automated checks verified in CI / locally** from **manual checks requiring a real Chrome browser, Google Docs account, or live AI provider API keys**.
 
@@ -22,7 +22,7 @@ This document clearly separates **automated checks verified in CI / locally** fr
 Load `STUDY-GUIDE/extension/dist` via `chrome://extensions` → **Developer mode** → **Load unpacked**.
 
 - [ ] Verify popup renders cleanly, displays backend health indicator, and matches the oxblood badge when OFF.
-- [ ] Open `chrome://extensions/shortcuts` and verify **only one** command is registered: `Toggle STUDY GUIDE ON/OFF` (`Ctrl+Shift+A`, or `Command+Shift+A` on macOS).
+- [ ] Open `chrome://extensions/shortcuts` and verify **only one** command is registered: `Toggle OCRYX ON/OFF` (`Ctrl+Shift+A`, or `Command+Shift+A` on macOS).
 - [ ] *Conflict note:* Some Chrome builds assign `Ctrl+Shift+A` to **Tab Search**. If Chrome intercepts it, reassign the shortcut in `chrome://extensions/shortcuts` and verify toggling still works.
 - [ ] Test **ON → OFF → ON** via keyboard shortcut:
   - [ ] Turning **OFF** closes the floating assistant immediately, cancels pending requests, clears prompt/answer/image state, sets toolbar badge to `OFF`, and syncs the popup switch to **OFF**.
@@ -39,10 +39,10 @@ Load `STUDY-GUIDE/extension/dist` via `chrome://extensions` → **Developer mode
 Because Google Docs renders document text onto `<canvas>` tiles (`kix-canvas-tile-content`), standard DOM `window.getSelection()` cannot reliably read selected canvas text:
 
 - [ ] Open a real Google Docs document (`https://docs.google.com/document/...`).
-- [ ] Highlight a question and trigger STUDY GUIDE.
+- [ ] Highlight a question and trigger OCRYX.
 - [ ] Verify:
   - [ ] If the editor iframe exposes selection, it pre-fills the question (`source: 'google-docs-iframe'`).
-  - [ ] If canvas blocks direct extraction, STUDY GUIDE **honestly** shows the manual fallback hint (`source: 'google-docs-canvas'`) instructing you to press `Ctrl+C` and paste.
+  - [ ] If canvas blocks direct extraction, OCRYX **honestly** shows the manual fallback hint (`source: 'google-docs-canvas'`) instructing you to press `Ctrl+C` and paste.
 - [ ] Verify no document text is stored after closing/clearing the session.
 
 ---

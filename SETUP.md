@@ -56,13 +56,17 @@ npm run build:extension
 4. Select `STUDY-GUIDE/extension/dist`.
 5. Pin **STUDY GUIDE** to your toolbar.
 
-## 5. Run the Optional Student Website
+## 5. Run the Website & `/app` Workspace
 
+Development server:
 ```bash
 npm run dev:website
 ```
+By default in dev mode, `/app` connects to `http://localhost:8787`. Override with `website/.env` (`VITE_API_BASE_URL=...`) if your backend runs elsewhere.
 
-Or build static assets:
+Available routes: `/`, `/product`, `/features`, `/technology`, `/privacy`, `/about`, `/contact`, and `/app`.
+
+Production build:
 ```bash
 npm run build:website
 # output: STUDY-GUIDE/website/dist

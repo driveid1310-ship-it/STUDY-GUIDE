@@ -353,4 +353,185 @@ describe('STUDY GUIDE Backend — Provider Adapters (Mocked Fetch)', () => {
     expect(res.body.error.code).toBe('PROVIDER_TIMEOUT');
     expect(res.body.stack).toBeUndefined();
   });
+
+  it('returns 502 PROVIDER_MALFORMED_RESPONSE when provider sends non-JSON 200 OK body', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('<html>bad gateway</html>', { status: 200 }))
+    );
+
+    const adapters = [
+      { adapter: new GeminiAdapter(), model: 'gemini-2.5-flash' },
+      { adapter: new AnthropicAdapter(), model: 'claude-sonnet-4-6' },
+      { adapter: new OpenAIAdapter(), model: 'gpt-4o-mini' },
+    ];
+
+    for (const { adapter, model } of adapters) {
+      await expect(
+        adapter.generate({
+          systemPrompt: 'sys',
+          userPrompt: 'q',
+          model,
+          apiKey: 'test-key-1234',
+          maxOutputTokens: 120,
+          timeoutMs: 2000,
+        })
+      ).rejects.toMatchObject({
+        code: 'PROVIDER_MALFORMED_RESPONSE',
+        statusCode: 502,
+      });
+    }
+  });
+
+  it('maps HTTP 401/403 -> 401, 429 -> 429, and 503 outage -> 502 across all 3 adapters', async () => {
+    const adapters = [
+      { adapter: new GeminiAdapter(), model: 'gemini-2.5-flash' },
+      { adapter: new AnthropicAdapter(), model: 'claude-sonnet-4-6' },
+      { adapter: new OpenAIAdapter(), model: 'gpt-4o-mini' },
+    ];
+
+    const cases = [
+      { upstream: 401, expected: 401 },
+      { upstream: 403, expected: 401 },
+      { upstream: 429, expected: 429 },
+      { upstream: 503, expected: 502 },
+    ];
+
+    for (const { adapter, model } of adapters) {
+      for (const { upstream, expected } of cases) {
+        vi.stubGlobal(
+          'fetch',
+          vi.fn(async () => new Response(JSON.stringify({ error: { message: 'secret-detail' } }), { status: upstream }))
+        );
+        await expect(
+          adapter.generate({
+            systemPrompt: 'sys',
+            userPrompt: 'q',
+            model,
+            apiKey: 'super-secret-api-key',
+            maxOutputTokens: 120,
+            timeoutMs: 2000,
+          })
+        ).rejects.toMatchObject({
+          code: 'PROVIDER_HTTP_ERROR',
+          statusCode: expected,
+        });
+      }
+    }
+  });
+
+  it('returns 502 PROVIDER_EMPTY_RESPONSE when providers return blank output', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ candidates: [] }), { status: 200 }))
+    );
+    await expect(
+      new GeminiAdapter().generate({
+        systemPrompt: 'sys',
+        userPrompt: 'q',
+        model: 'gemini-2.5-flash',
+        apiKey: 'test-key-1234',
+        maxOutputTokens: 120,
+        timeoutMs: 2000,
+      })
+    ).rejects.toMatchObject({ code: 'PROVIDER_EMPTY_RESPONSE', statusCode: 502 });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ content: [] }), { status: 200 }))
+    );
+    await expect(
+      new AnthropicAdapter().generate({
+        systemPrompt: 'sys',
+        userPrompt: 'q',
+        model: 'claude-sonnet-4-6',
+        apiKey: 'test-key-1234',
+        maxOutputTokens: 120,
+        timeoutMs: 2000,
+      })
+    ).rejects.toMatchObject({ code: 'PROVIDER_EMPTY_RESPONSE', statusCode: 502 });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: '   ' } }] }), { status: 200 }))
+    );
+    await expect(
+      new OpenAIAdapter().generate({
+        systemPrompt: 'sys',
+        userPrompt: 'q',
+        model: 'gpt-4o-mini',
+        apiKey: 'test-key-1234',
+        maxOutputTokens: 120,
+        timeoutMs: 2000,
+      })
+    ).rejects.toMatchObject({ code: 'PROVIDER_EMPTY_RESPONSE', statusCode: 502 });
+  });
+
+  it('maps network errors cleanly to 502 PROVIDER_NETWORK_ERROR', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('fetch failed');
+      })
+    );
+    await expect(
+      new GeminiAdapter().generate({
+        systemPrompt: 'sys',
+        userPrompt: 'q',
+        model: 'gemini-2.5-flash',
+        apiKey: 'test-key-1234',
+        maxOutputTokens: 120,
+        timeoutMs: 2000,
+      })
+    ).rejects.toMatchObject({ code: 'PROVIDER_NETWORK_ERROR', statusCode: 502 });
+  });
+
+  it('propagates client AbortSignal immediately as 499 CLIENT_ABORTED', async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      new GeminiAdapter().generate({
+        systemPrompt: 'sys',
+        userPrompt: 'q',
+        model: 'gemini-2.5-flash',
+        apiKey: 'test-key-1234',
+        maxOutputTokens: 120,
+        timeoutMs: 5000,
+        signal: controller.signal,
+      })
+    ).rejects.toMatchObject({ code: 'CLIENT_ABORTED', statusCode: 499 });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('handles provider timeouts cleanly as 504 PROVIDER_TIMEOUT', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener('abort', () => {
+              const err = new Error('The operation was aborted.');
+              err.name = 'AbortError';
+              reject(err);
+            });
+          })
+      )
+    );
+
+    await expect(
+      new OpenAIAdapter().generate({
+        systemPrompt: 'sys',
+        userPrompt: 'q',
+        model: 'gpt-4o-mini',
+        apiKey: 'test-key-1234',
+        maxOutputTokens: 120,
+        timeoutMs: 25,
+      })
+    ).rejects.toMatchObject({ code: 'PROVIDER_TIMEOUT', statusCode: 504 });
+  });
 });

@@ -1,5 +1,5 @@
 import type { ProviderRequest, ProviderResponse } from '../types.js';
-import { type AIProviderAdapter, ProviderError, fetchWithTimeout } from './types.js';
+import { type AIProviderAdapter, ProviderError, fetchWithTimeout, parseProviderJson } from './types.js';
 
 interface OpenAIResponseJson {
   choices?: Array<{
@@ -59,7 +59,8 @@ export class OpenAIAdapter implements AIProviderAdapter {
         body: JSON.stringify(payload),
       },
       req.timeoutMs,
-      this.id
+      this.id,
+      req.signal
     );
 
     if (!res.ok) {
@@ -76,7 +77,7 @@ export class OpenAIAdapter implements AIProviderAdapter {
       throw new ProviderError(this.id, 'PROVIDER_HTTP_ERROR', detail, statusCode);
     }
 
-    const data = (await res.json()) as OpenAIResponseJson;
+    const data = await parseProviderJson<OpenAIResponseJson>(res, this.id);
     const text = data.choices?.[0]?.message?.content?.trim();
 
     if (!text) {

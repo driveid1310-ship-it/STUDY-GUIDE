@@ -1,5 +1,5 @@
 import type { ProviderRequest, ProviderResponse } from '../types.js';
-import { type AIProviderAdapter, ProviderError, fetchWithTimeout } from './types.js';
+import { type AIProviderAdapter, ProviderError, fetchWithTimeout, parseProviderJson } from './types.js';
 
 interface GeminiResponseJson {
   candidates?: Array<{
@@ -64,7 +64,8 @@ export class GeminiAdapter implements AIProviderAdapter {
         body: JSON.stringify(payload),
       },
       req.timeoutMs,
-      this.id
+      this.id,
+      req.signal
     );
 
     if (!res.ok) {
@@ -81,7 +82,7 @@ export class GeminiAdapter implements AIProviderAdapter {
       throw new ProviderError(this.id, 'PROVIDER_HTTP_ERROR', detail, statusCode);
     }
 
-    const data = (await res.json()) as GeminiResponseJson;
+    const data = await parseProviderJson<GeminiResponseJson>(res, this.id);
     const text = data.candidates?.[0]?.content?.parts
       ?.map((p) => p.text ?? '')
       .join('')

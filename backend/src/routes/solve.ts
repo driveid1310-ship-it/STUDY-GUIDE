@@ -105,16 +105,34 @@ export function createSolveRouter(
       const systemPrompt = MODE_SYSTEM_PROMPTS[payload.mode];
       const userPrompt = buildUserPrompt(payload.question, Boolean(payload.image), payload.mode);
 
+      const clientAbortController = new AbortController();
+      const onClose = () => {
+        if (!res.writableEnded) {
+          clientAbortController.abort();
+        }
+      };
+      res.on('close', onClose);
+
       const startedAt = Date.now();
-      const result = await adapter.generate({
-        systemPrompt,
-        userPrompt,
-        image: payload.image,
-        model,
-        apiKey,
-        maxOutputTokens: config.aiMaxOutputTokens,
-        timeoutMs: config.aiRequestTimeoutMs,
-      });
+      let result;
+      try {
+        result = await adapter.generate({
+          systemPrompt,
+          userPrompt,
+          image: payload.image,
+          model,
+          apiKey,
+          maxOutputTokens: config.aiMaxOutputTokens,
+          timeoutMs: config.aiRequestTimeoutMs,
+          signal: clientAbortController.signal,
+        });
+      } finally {
+        res.off('close', onClose);
+      }
+
+      if (res.writableEnded || clientAbortController.signal.aborted) {
+        return;
+      }
 
       const latencyMs = Date.now() - startedAt;
 

@@ -1,7 +1,7 @@
 /**
  * Privacy-first structured logger.
  * Explicitly strips any content-bearing or secret fields so question text,
- * answers, images, and API keys are never written to logs.
+ * answers, images, session tokens, and API keys are never written to logs.
  */
 
 const FORBIDDEN_KEYS = new Set([
@@ -16,9 +16,26 @@ const FORBIDDEN_KEYS = new Set([
   'api_key',
   'x-provider-api-key',
   'x-goog-api-key',
+  'x-api-key',
   'authorization',
   'cookie',
+  'set-cookie',
   'body',
+  'encrypted_key',
+  'encryptedkey',
+  'encryption_master_key',
+  'encryptionmasterkey',
+  'session',
+  'sessiontoken',
+  'token',
+  'idtoken',
+  'id_token',
+  'accesstoken',
+  'access_token',
+  'clientsecret',
+  'client_secret',
+  'credential',
+  'password',
 ]);
 
 function sanitizeMeta(meta?: Record<string, unknown>): Record<string, unknown> {

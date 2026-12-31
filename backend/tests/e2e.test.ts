@@ -19,6 +19,16 @@ function makeLiveLikeConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     maxQuestionChars: 12000,
     maxImageBytes: 4 * 1024 * 1024,
     allowByok: true,
+    databasePath: ':memory:',
+    encryptionMasterKey: Buffer.alloc(32, 9),
+    previousEncryptionKeys: [],
+    sessionTtlMs: 24 * 60 * 60 * 1000,
+    frontendUrl: 'https://study-guide.example',
+    google: {
+      clientId: '',
+      clientSecret: '',
+      redirectUri: 'https://api.study-guide.example/api/auth/google/callback',
+    },
     providers: {
       gemini: { apiKey: 'mock-gemini-key', defaultModel: 'gemini-2.5-flash' },
       anthropic: { apiKey: '', defaultModel: 'claude-sonnet-4-6' },

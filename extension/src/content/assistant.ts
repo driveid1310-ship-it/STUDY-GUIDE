@@ -1,7 +1,7 @@
 import { MODES } from '../shared/constants';
 import { parseResponseSegments, tokenizeCode } from '../shared/markdown';
-import type { SolveResponse, StudyMode } from '../shared/types';
-import { extractSelectedText, isEditableTarget } from './selection';
+import type { SessionState, SolveResponse, StudyMode } from '../shared/types';
+import { extractSelectedText } from './selection';
 
 declare const __STUDY_GUIDE_ASSISTANT_CSS__: string;
 
@@ -21,14 +21,12 @@ export class FloatingAssistant {
 
   private mode: StudyMode = 'mcq';
   private minimized = false;
-  private emergencyBacktickEnabled = true;
-  private sessionActive = true;
+  private enabled = true;
+  private sessionVersion = 1;
   private isLoading = false;
-  private keydownHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor() {
     this.syncPreferences();
-    this.bindGlobalBacktick();
   }
 
   private async syncPreferences(): Promise<void> {
@@ -36,42 +34,36 @@ export class FloatingAssistant {
       const res = await chrome.runtime.sendMessage({ type: 'GET_PREFERENCES' });
       if (res?.ok && res.preferences) {
         this.mode = res.preferences.mode;
-        this.emergencyBacktickEnabled = Boolean(res.preferences.emergencyBacktickEnabled);
-        this.sessionActive = Boolean(res.preferences.sessionActive);
+        this.enabled = Boolean(res.preferences.enabled);
+      }
+      if (res?.ok && res.state) {
+        this.enabled = Boolean(res.state.enabled);
+        this.sessionVersion = Number(res.state.sessionVersion) || 1;
       }
     } catch {
       // Service worker may be waking up
     }
   }
 
-  private bindGlobalBacktick(): void {
-    this.keydownHandler = (e: KeyboardEvent) => {
-      if (!this.emergencyBacktickEnabled) return;
-      if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey) return;
-      // Never intercept normal typing inside inputs, textareas, contenteditable, or Google Docs editor
-      if (isEditableTarget(e.target)) return;
-      // Also ignore if focus is inside our own shadow DOM textarea
-      const path = e.composedPath?.() ?? [];
-      if (path.some((el) => el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement)) {
-        return;
-      }
-      if (this.host) {
-        e.preventDefault();
-        e.stopPropagation();
-        this.triggerEmergencyClose();
-      }
-    };
-    window.addEventListener('keydown', this.keydownHandler, true);
+  public applySessionState(state: SessionState): void {
+    this.enabled = state.enabled;
+    this.sessionVersion = state.sessionVersion;
+    if (!state.enabled) {
+      this.clearTransientData();
+      this.destroyPanel();
+    }
   }
 
   public triggerEmergencyClose(): void {
+    this.enabled = false;
+    this.sessionVersion += 1;
     this.clearTransientData();
     this.destroyPanel();
-    this.sessionActive = false;
-    chrome.runtime.sendMessage({ type: 'EMERGENCY_CLOSE' }).catch(() => {});
+    chrome.runtime.sendMessage({ type: 'SET_ENABLED', enabled: false }).catch(() => {});
   }
 
   public toggle(prefillText?: string): void {
+    if (!this.enabled) return;
     if (this.host) {
       this.close();
       return;
@@ -81,6 +73,7 @@ export class FloatingAssistant {
 
   public async open(prefillText?: string): Promise<void> {
     await this.syncPreferences();
+    if (!this.enabled) return;
     if (!this.host) {
       this.mount();
     }
@@ -273,8 +266,8 @@ export class FloatingAssistant {
 
     const panicBtn = document.createElement('button');
     panicBtn.className = 'sg-util-btn';
-    panicBtn.title = 'Emergency Close (also: ` key outside inputs or Alt+Shift+E)';
-    panicBtn.textContent = 'Panic';
+    panicBtn.title = 'Turn Study Guide OFF and clear session (Ctrl+Shift+A)';
+    panicBtn.textContent = 'OFF';
     panicBtn.addEventListener('click', () => this.triggerEmergencyClose());
 
     actionRow.append(askBtn, panicBtn);
@@ -298,7 +291,7 @@ export class FloatingAssistant {
     const left = document.createElement('span');
     left.textContent = 'No history saved';
     const right = document.createElement('span');
-    right.textContent = 'Close: ` or Alt+Shift+E';
+    right.textContent = 'Toggle: Ctrl+Shift+A';
     footer.append(left, right);
 
     panel.append(header, body, footer);
@@ -412,13 +405,17 @@ export class FloatingAssistant {
       this.responseBox.style.display = 'none';
     }
 
+    const requestVersion = this.sessionVersion;
+
     try {
       const res = await chrome.runtime.sendMessage({
         type: 'SOLVE_REQUEST',
+        sessionVersion: requestVersion,
         payload: { mode: this.mode, question },
       });
 
-      if (!this.host) return; // Closed while awaiting
+      // Discard late responses if disabled, closed, or session restarted
+      if (!this.host || !this.enabled || this.sessionVersion !== requestVersion) return;
 
       if (res?.ok && res.result) {
         this.renderResponse(res.result as SolveResponse);
@@ -426,11 +423,15 @@ export class FloatingAssistant {
         this.setError(res?.error?.message ?? 'Unable to get an answer from the backend.');
       }
     } catch {
-      this.setError('Extension background worker did not respond. Try reloading the page.');
+      if (this.host && this.enabled && this.sessionVersion === requestVersion) {
+        this.setError('Extension background worker did not respond. Try reloading the page.');
+      }
     } finally {
-      this.isLoading = false;
-      if (this.askBtn) this.askBtn.disabled = false;
-      this.setStatus(null);
+      if (this.sessionVersion === requestVersion) {
+        this.isLoading = false;
+        if (this.askBtn) this.askBtn.disabled = false;
+        this.setStatus(null);
+      }
     }
   }
 

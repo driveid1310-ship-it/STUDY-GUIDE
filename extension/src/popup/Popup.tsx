@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImagePicker } from '../components/ImagePicker';
 import { ModeSelector } from '../components/ModeSelector';
 import { ResponseView } from '../components/ResponseView';
 import { MODES } from '../shared/constants';
+import { STORAGE_KEY } from '../shared/storage';
 import type {
   HealthResponse,
   ImageAttachment,
+  SessionState,
   SolveResponse,
   StudyGuidePreferences,
   StudyMode,
@@ -13,6 +15,7 @@ import type {
 
 export function Popup() {
   const [prefs, setPrefs] = useState<StudyGuidePreferences | null>(null);
+  const [sessionState, setSessionState] = useState<SessionState>({ enabled: true, sessionVersion: 1 });
   const [health, setHealth] = useState<'checking' | 'ok' | 'error'>('checking');
   const [healthInfo, setHealthInfo] = useState<HealthResponse | null>(null);
 
@@ -23,34 +26,8 @@ export function Popup() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    chrome.runtime.sendMessage({ type: 'GET_PREFERENCES' }).then((res) => {
-      if (res?.ok) setPrefs(res.preferences as StudyGuidePreferences);
-    }).catch(() => {});
-
-    chrome.runtime.sendMessage({ type: 'CHECK_HEALTH' }).then((res) => {
-      if (res?.ok && res.health) {
-        setHealth('ok');
-        setHealthInfo(res.health as HealthResponse);
-      } else {
-        setHealth('error');
-      }
-    }).catch(() => setHealth('error'));
-  }, []);
-
-  // Emergency close via bare backtick key when focus is not inside a text input
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!prefs?.emergencyBacktickEnabled) return;
-      if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey) return;
-      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-      if (tag === 'textarea' || tag === 'input') return;
-      e.preventDefault();
-      handleEmergencyClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  const sessionVersionRef = useRef(1);
+  const enabledRef = useRef(true);
 
   const clearTransient = () => {
     setQuestion('');
@@ -60,16 +37,85 @@ export function Popup() {
     setLoading(false);
   };
 
-  const handleEmergencyClose = async () => {
-    clearTransient();
-    await chrome.runtime.sendMessage({ type: 'EMERGENCY_CLOSE' }).catch(() => {});
-    setPrefs((prev) => (prev ? { ...prev, sessionActive: false } : prev));
-    window.close();
+  const applySessionState = (next: SessionState) => {
+    const prevEnabled = enabledRef.current;
+    enabledRef.current = next.enabled;
+    sessionVersionRef.current = next.sessionVersion;
+    setSessionState(next);
+    setPrefs((prev) => (prev ? { ...prev, enabled: next.enabled } : prev));
+    // Clear transient session on OFF or whenever starting a fresh session (OFF -> ON)
+    if (!next.enabled || (!prevEnabled && next.enabled)) {
+      clearTransient();
+    }
   };
 
-  const handleReactivate = async () => {
-    const res = await chrome.runtime.sendMessage({ type: 'REACTIVATE_SESSION' });
-    if (res?.ok) setPrefs(res.preferences as StudyGuidePreferences);
+  useEffect(() => {
+    chrome.runtime
+      .sendMessage({ type: 'GET_PREFERENCES' })
+      .then((res) => {
+        if (res?.ok && res.preferences) {
+          setPrefs(res.preferences as StudyGuidePreferences);
+        }
+        if (res?.ok && res.state) {
+          applySessionState(res.state as SessionState);
+        }
+      })
+      .catch(() => {});
+
+    chrome.runtime
+      .sendMessage({ type: 'CHECK_HEALTH' })
+      .then((res) => {
+        if (res?.ok && res.health) {
+          setHealth('ok');
+          setHealthInfo(res.health as HealthResponse);
+        } else {
+          setHealth('error');
+        }
+      })
+      .catch(() => setHealth('error'));
+
+    // Real-time sync with Ctrl+Shift+A toggle from service worker
+    const onMessage = (message: { type?: string; state?: SessionState }) => {
+      if (message?.type === 'SESSION_STATE_CHANGED' && message.state) {
+        applySessionState(message.state);
+      }
+    };
+    chrome.runtime.onMessage.addListener(onMessage);
+
+    // Backup sync via storage.onChanged (handles service worker restarts)
+    const onStorageChanged = (
+      changes: Record<string, chrome.storage.StorageChange>,
+      area: string
+    ) => {
+      if (area !== 'local' || !changes[STORAGE_KEY]) return;
+      const nextPrefs = changes[STORAGE_KEY].newValue as StudyGuidePreferences | undefined;
+      if (nextPrefs && typeof nextPrefs.enabled === 'boolean' && nextPrefs.enabled !== enabledRef.current) {
+        applySessionState({
+          enabled: nextPrefs.enabled,
+          sessionVersion: sessionVersionRef.current + 1,
+        });
+      }
+    };
+    chrome.storage?.onChanged?.addListener(onStorageChanged);
+
+    return () => {
+      chrome.runtime.onMessage.removeListener(onMessage);
+      chrome.storage?.onChanged?.removeListener(onStorageChanged);
+    };
+  }, []);
+
+  const handleSetEnabled = async (nextEnabled: boolean) => {
+    if (!nextEnabled) {
+      clearTransient();
+    }
+    const res = await chrome.runtime
+      .sendMessage({ type: 'SET_ENABLED', enabled: nextEnabled })
+      .catch(() => null);
+    if (res?.ok && res.state) {
+      applySessionState(res.state as SessionState);
+    } else {
+      applySessionState({ enabled: nextEnabled, sessionVersion: sessionVersionRef.current + 1 });
+    }
   };
 
   const handleModeChange = async (mode: StudyMode) => {
@@ -90,12 +136,13 @@ export function Popup() {
   };
 
   const handleSubmit = async () => {
-    if (!prefs || loading) return;
+    if (!prefs || loading || !enabledRef.current) return;
     if (!question.trim() && !image) {
       setError('Enter a question or attach an image to solve.');
       return;
     }
 
+    const reqVersion = sessionVersionRef.current;
     setLoading(true);
     setError(null);
     setResult(null);
@@ -103,6 +150,7 @@ export function Popup() {
     try {
       const res = await chrome.runtime.sendMessage({
         type: 'SOLVE_REQUEST',
+        sessionVersion: reqVersion,
         payload: {
           mode: prefs.mode,
           question: question.trim(),
@@ -110,26 +158,38 @@ export function Popup() {
           provider: prefs.provider,
         },
       });
+
+      // Discard late responses if Study Guide was turned OFF or restarted
+      if (!enabledRef.current || sessionVersionRef.current !== reqVersion) {
+        return;
+      }
+
       if (res?.ok && res.result) {
         setResult(res.result as SolveResponse);
       } else {
         setError(res?.error?.message ?? 'Unable to get an AI response.');
       }
     } catch {
-      setError('Failed to communicate with the background service worker.');
+      if (enabledRef.current && sessionVersionRef.current === reqVersion) {
+        setError('Failed to communicate with the background service worker.');
+      }
     } finally {
-      setLoading(false);
+      if (sessionVersionRef.current === reqVersion) {
+        setLoading(false);
+      }
     }
   };
 
   const handleOpenFloating = async () => {
+    if (!enabledRef.current) return;
     await chrome.runtime.sendMessage({ type: 'OPEN_ASSISTANT' }).catch(() => {});
     window.close();
   };
 
   const activeModeMeta = MODES.find((m) => m.id === (prefs?.mode ?? 'mcq'));
+  const isEnabled = sessionState.enabled;
 
-  if (prefs && !prefs.sessionActive) {
+  if (!isEnabled) {
     return (
       <div className="sg-popup">
         <header className="sg-header">
@@ -137,16 +197,31 @@ export function Popup() {
             <span className="sg-brand-dot" style={{ background: '#9AA7B2' }} />
             <span className="sg-brand-name">STUDY GUIDE</span>
           </div>
-          <span className="sg-status-pill">Paused</span>
+          <button
+            type="button"
+            className="sg-power-toggle off"
+            aria-pressed={false}
+            aria-label="Toggle Study Guide ON"
+            onClick={() => handleSetEnabled(true)}
+            title="Shortcut: Ctrl+Shift+A"
+          >
+            <span className="sg-power-dot" />
+            OFF
+          </button>
         </header>
         <div className="sg-paused-screen">
-          <div className="sg-paused-title">Session Closed</div>
+          <div className="sg-paused-title">Study Guide is OFF</div>
           <p className="sg-paused-desc">
-            Emergency Close cleared all temporary questions, answers, and image data and paused the
-            active session. Reactivate when you are ready to study again.
+            Active session cleared: temporary questions, answers, and image data were wiped and
+            pending requests were cancelled. Press <strong>Ctrl+Shift+A</strong> or toggle ON to
+            start a fresh session.
           </p>
-          <button type="button" className="sg-btn-primary" onClick={handleReactivate}>
-            Reactivate Study Guide
+          <button
+            type="button"
+            className="sg-btn-primary"
+            onClick={() => handleSetEnabled(true)}
+          >
+            Turn ON (Fresh Session)
           </button>
         </div>
       </div>
@@ -174,6 +249,17 @@ export function Popup() {
         </div>
 
         <div className="sg-header-actions">
+          <button
+            type="button"
+            className="sg-power-toggle on"
+            aria-pressed={true}
+            aria-label="Toggle Study Guide OFF"
+            onClick={() => handleSetEnabled(false)}
+            title="Deactivate and clear session (Ctrl+Shift+A)"
+          >
+            <span className="sg-power-dot" />
+            ON
+          </button>
           <button
             type="button"
             className="sg-btn-xs"
@@ -217,7 +303,7 @@ export function Popup() {
           onKeyDown={(e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
               e.preventDefault();
-              handleSubmit();
+              void handleSubmit();
             }
           }}
         />
@@ -226,7 +312,7 @@ export function Popup() {
           type="button"
           className="sg-btn-primary"
           disabled={loading}
-          onClick={handleSubmit}
+          onClick={() => void handleSubmit()}
         >
           {loading ? 'Processing…' : `Ask AI (${activeModeMeta?.label ?? 'MCQ Only'})`}
         </button>
@@ -250,22 +336,15 @@ export function Popup() {
           <div className="sg-empty">
             AI-only study companion. No question history is saved.
             <br />
-            Press <strong>Ctrl+Enter</strong> to submit, or <strong>Alt+Shift+E</strong> for
-            emergency close.
+            Press <strong>Ctrl+Enter</strong> to submit, or <strong>Ctrl+Shift+A</strong> to toggle
+            ON/OFF.
           </div>
         )}
       </main>
 
       <footer className="sg-footer">
         <span>No history · {prefs?.provider ?? 'gemini'}</span>
-        <button
-          type="button"
-          className="sg-btn-xs sg-btn-danger-ghost"
-          onClick={handleEmergencyClose}
-          title="Close, cancel requests, and wipe temporary data"
-        >
-          Emergency Close
-        </button>
+        <span>Toggle: Ctrl+Shift+A</span>
       </footer>
     </div>
   );

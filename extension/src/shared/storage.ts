@@ -13,8 +13,7 @@ export function getDefaultPreferences(): StudyGuidePreferences {
     backendUrl: DEFAULT_BACKEND_URL,
     provider: 'gemini',
     byokKey: '',
-    emergencyBacktickEnabled: true,
-    sessionActive: true,
+    enabled: true,
     clientId: generateClientId(),
   };
 }
@@ -37,10 +36,8 @@ export function sanitizePreferencePatch(
       clean.backendUrl = value.trim().replace(/\/+$/, '') || DEFAULT_BACKEND_URL;
     } else if (key === 'byokKey' && typeof value === 'string') {
       clean.byokKey = value.trim();
-    } else if (key === 'emergencyBacktickEnabled' && typeof value === 'boolean') {
-      clean.emergencyBacktickEnabled = value;
-    } else if (key === 'sessionActive' && typeof value === 'boolean') {
-      clean.sessionActive = value;
+    } else if (key === 'enabled' && typeof value === 'boolean') {
+      clean.enabled = value;
     } else if (key === 'clientId' && typeof value === 'string' && value.length >= 8) {
       clean.clientId = value;
     }
@@ -48,7 +45,7 @@ export function sanitizePreferencePatch(
   return clean;
 }
 
-const STORAGE_KEY = 'studyGuidePreferences';
+export const STORAGE_KEY = 'studyGuidePreferences';
 
 export async function loadPreferences(): Promise<StudyGuidePreferences> {
   const defaults = getDefaultPreferences();

@@ -20,6 +20,13 @@ export interface ImageAttachment {
   name: string;
 }
 
+/** Authoritative activation state shared across popup, service worker, and content scripts. */
+export interface SessionState {
+  enabled: boolean;
+  /** Monotonically increasing counter incremented on every toggle so late responses are discarded. */
+  sessionVersion: number;
+}
+
 /**
  * Strictly preference-only settings persisted in chrome.storage.local.
  * NEVER add question, answer, prompt, or image fields here.
@@ -30,9 +37,8 @@ export interface StudyGuidePreferences {
   provider: ProviderId;
   /** Optional BYOK key stored locally only if user explicitly opts in. */
   byokKey: string;
-  emergencyBacktickEnabled: boolean;
-  /** When false (e.g., after emergency close), requires explicit reactivation. */
-  sessionActive: boolean;
+  /** Single source of truth for Study Guide ON/OFF state. */
+  enabled: boolean;
   /** Anonymous non-content ID used solely for backend rate limiting / quotas. */
   clientId: string;
 }
@@ -73,9 +79,22 @@ export interface HealthResponse {
 }
 
 export type ExtensionMessage =
-  | { type: 'SOLVE_REQUEST'; payload: { mode: StudyMode; question: string; image?: { mimeType: AllowedImageMimeType; data: string }; provider?: ProviderId } }
+  | {
+      type: 'SOLVE_REQUEST';
+      sessionVersion?: number;
+      payload: {
+        mode: StudyMode;
+        question: string;
+        image?: { mimeType: AllowedImageMimeType; data: string };
+        provider?: ProviderId;
+      };
+    }
   | { type: 'CANCEL_PENDING' }
   | { type: 'CHECK_HEALTH' }
+  | { type: 'GET_SESSION_STATE' }
+  | { type: 'SET_ENABLED'; enabled: boolean }
+  | { type: 'TOGGLE_ENABLED' }
+  | { type: 'SESSION_STATE_CHANGED'; state: SessionState }
   | { type: 'EMERGENCY_CLOSE' }
   | { type: 'TOGGLE_ASSISTANT' }
   | { type: 'OPEN_ASSISTANT'; prefillText?: string }

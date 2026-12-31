@@ -8,7 +8,15 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ): void {
+  if (res.headersSent) {
+    return;
+  }
+
   if (err instanceof ProviderError) {
+    if (err.code === 'CLIENT_ABORTED') {
+      res.status(499).end();
+      return;
+    }
     logger.warn('provider_error', {
       provider: err.provider,
       code: err.code,

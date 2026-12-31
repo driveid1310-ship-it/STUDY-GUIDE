@@ -6,6 +6,10 @@
 
 Deploy `backend/` to any Node.js `>= 20` HTTPS host (e.g., Cloud Run, Railway, Render, Fly.io, or a VM behind a reverse proxy).
 
+Ready-to-use deployment artifacts included in this repo:
+- **Docker:** `backend/Dockerfile` (multi-stage Node.js 22 Alpine, non-root `node` user, built-in `/api/health` `HEALTHCHECK`) + `backend/.dockerignore`.
+- **Render Blueprint:** `render.yaml` at the repository root (all secrets marked `sync: false`).
+
 Build & start commands:
 ```bash
 npm run build --workspace=backend

@@ -1,0 +1,28 @@
+# Render Blueprint for STUDY GUIDE Backend API (do NOT deploy without authorization)
+# Deploy via Render Dashboard -> New -> Blueprint, then fill secret values in Render.
+services:
+  - type: web
+    name: study-guide-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci && npm run build --workspace=backend
+    startCommand: npm run start --workspace=backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "8787"
+      - key: DEFAULT_PROVIDER
+        value: gemini
+      - key: ALLOW_BYOK
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false

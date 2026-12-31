@@ -33,6 +33,7 @@ export interface ProviderRequest {
   apiKey: string;
   maxOutputTokens: number;
   timeoutMs: number;
+  signal?: AbortSignal;
 }
 
 export interface ProviderResponse {

@@ -21,10 +21,13 @@ export function SettingsPage() {
   const {
     apiBaseUrl,
     user,
+    savedAccounts,
     loading: authLoading,
     googleOAuthConfigured,
     refreshAuth,
     startGoogleSignIn,
+    switchAccount,
+    removeAccount,
     logout,
   } = useAuth();
 
@@ -263,6 +266,11 @@ export function SettingsPage() {
                 </div>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                  {googleOAuthConfigured && (
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={startGoogleSignIn}>
+                      + Add Account
+                    </button>
+                  )}
                   <Link to="/app" className="btn btn-primary btn-sm">
                     Open /app Workspace
                   </Link>
@@ -271,6 +279,63 @@ export function SettingsPage() {
                   </button>
                 </div>
               </div>
+
+              {savedAccounts.length > 0 && (
+                <div className="workspace-panel" style={{ marginBottom: 28 }}>
+                  <span className="micro-label micro-label-red">
+                    Saved Google Accounts ({savedAccounts.length})
+                  </span>
+                  <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                    Each account keeps its own encrypted API keys and default provider. Removing a
+                    remembered account only signs it out of this device.
+                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {savedAccounts.map((acct) => (
+                      <div
+                        key={acct.id}
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 12,
+                          padding: '12px 14px',
+                          border: `1px solid ${acct.active ? 'var(--red-crimson)' : 'var(--border-primary)'}`,
+                          background: acct.active ? 'var(--wine-dark)' : 'var(--bg-obsidian)',
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
+                            {acct.name}{' '}
+                            {acct.active && <span className="tag-pill tag-pill-red">Active</span>}
+                          </div>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--text-secondary)' }}>
+                            {acct.email} · Default: {acct.defaultProvider.toUpperCase()}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          {!acct.active && (
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => void switchAccount(acct.id)}
+                            >
+                              Switch
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => void removeAccount(acct.id)}
+                          >
+                            Remove from Device
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {feedback && (
                 <div

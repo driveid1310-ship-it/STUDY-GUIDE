@@ -33,6 +33,16 @@ export interface AuthMeResponse {
   user: AuthUser | null;
 }
 
+export interface SavedAccountItem extends AuthUser {
+  active: boolean;
+  expiresAt: string;
+}
+
+export interface AccountsListResponse {
+  activeUserId: string | null;
+  accounts: SavedAccountItem[];
+}
+
 export interface ProviderSettingsItem {
   id: ProviderId;
   label: string;
@@ -126,8 +136,34 @@ export function postAuthRefresh(baseUrl: string): Promise<{ ok: boolean; expires
   return apiFetch(baseUrl, '/api/auth/refresh', { method: 'POST' });
 }
 
-export function postAuthLogout(baseUrl: string): Promise<{ ok: boolean }> {
+export function postAuthLogout(baseUrl: string): Promise<{ ok: boolean; authenticated?: boolean; user?: AuthUser | null }> {
   return apiFetch(baseUrl, '/api/auth/logout', { method: 'POST' });
+}
+
+export function fetchSavedAccounts(baseUrl: string): Promise<AccountsListResponse> {
+  return apiFetch<AccountsListResponse>(baseUrl, '/api/auth/accounts', { method: 'GET' });
+}
+
+export function switchActiveAccount(
+  baseUrl: string,
+  userId: string
+): Promise<{ ok: boolean; authenticated: boolean; user: AuthUser }> {
+  return apiFetch(baseUrl, '/api/auth/switch', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId }),
+  });
+}
+
+export function removeSavedDeviceAccount(
+  baseUrl: string,
+  userId: string
+): Promise<{ ok: boolean; authenticated: boolean; user: AuthUser | null; accounts: SavedAccountItem[] }> {
+  return apiFetch(baseUrl, '/api/auth/accounts/remove', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId }),
+  });
 }
 
 export function fetchUserSettings(baseUrl: string): Promise<SettingsResponse> {

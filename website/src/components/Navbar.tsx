@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useRouter } from '../lib/router';
+import { AccountSwitcher } from './AccountSwitcher';
 import { BrandMark } from './BrandMark';
 
 const NAV_ITEMS = [
@@ -47,6 +48,7 @@ export function Navbar() {
         </nav>
 
         <div className="nav-actions">
+          <AccountSwitcher />
           <Link to="/app" className="nav-cta-flush">
             Open App
           </Link>

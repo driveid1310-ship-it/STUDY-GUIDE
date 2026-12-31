@@ -445,6 +445,25 @@
   color: var(--text-primary);
 }
 
+@media (max-width: 640px) {
+  .mode-tablist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .mode-tab {
+    text-align: center;
+    border-right: 1px solid var(--border-primary);
+    border-bottom: 1px solid var(--border-primary);
+  }
+  .mode-tab:nth-child(2n) {
+    border-right: none;
+  }
+  .mode-tab:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+}
+
 .demo-frame {
   border: 1px solid var(--border-primary);
   background: var(--bg-charcoal);

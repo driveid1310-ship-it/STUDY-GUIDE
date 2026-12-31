@@ -59,16 +59,16 @@ export function WorkspaceIllustration() {
         <rect x="204" y="184" width="12" height="12" transform="rotate(45 210 190)" fill="#F2EEEE" />
 
         {/* Cardinal Mode Labels */}
-        <text x="210" y="34" textAnchor="middle" fill="#F2EEEE" fontSize="10" fontFamily="monospace" letterSpacing="2">
+        <text x="210" y="20" textAnchor="middle" fill="#F2EEEE" fontSize="9.5" fontFamily="monospace" letterSpacing="1.8">
           01 / MCQ
         </text>
-        <text x="386" y="194" textAnchor="end" fill="#A6A0A0" fontSize="10" fontFamily="monospace" letterSpacing="1.6">
+        <text x="410" y="194" textAnchor="end" fill="#A6A0A0" fontSize="9" fontFamily="monospace" letterSpacing="1.2">
           02 / CODE
         </text>
-        <text x="210" y="366" textAnchor="middle" fill="#A6A0A0" fontSize="10" fontFamily="monospace" letterSpacing="1.6">
+        <text x="210" y="370" textAnchor="middle" fill="#A6A0A0" fontSize="9.5" fontFamily="monospace" letterSpacing="1.6">
           03 / EXPLAIN
         </text>
-        <text x="34" y="194" textAnchor="start" fill="#D7263D" fontSize="10" fontFamily="monospace" letterSpacing="1.6">
+        <text x="10" y="194" textAnchor="start" fill="#D7263D" fontSize="9" fontFamily="monospace" letterSpacing="1.2">
           04 / SMART
         </text>
 

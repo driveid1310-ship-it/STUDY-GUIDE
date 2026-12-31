@@ -19,9 +19,25 @@ const server = app.listen(config.port, () => {
   });
 });
 
+let shuttingDown = false;
+
 function shutdown(signal: string): void {
+  if (shuttingDown) return;
+  shuttingDown = true;
   logger.info('server_shutting_down', { signal });
-  server.close(() => process.exit(0));
+
+  // Force exit if open keep-alive connections stall shutdown
+  const forceTimer = setTimeout(() => {
+    logger.warn('server_shutdown_timeout', { signal });
+    process.exit(1);
+  }, 10_000);
+  forceTimer.unref();
+
+  clearInterval(pruneTimer);
+  server.close(() => {
+    clearTimeout(forceTimer);
+    process.exit(0);
+  });
 }
 
 process.on('SIGINT', () => shutdown('SIGINT'));

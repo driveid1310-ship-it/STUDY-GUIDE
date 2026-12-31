@@ -6,53 +6,39 @@ export function Footer() {
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Link to="/" className="brand-link brand-link-light">
-              <BrandMark size={28} variant="light" />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <Link to="/" className="brand-link">
+              <BrandMark size={24} />
               <span>Study Guide</span>
             </Link>
-            <p style={{ fontSize: 14, maxWidth: 310, color: '#e6d7cb', lineHeight: 1.65 }}>
-              An intelligent academic workspace for solving multiple-choice questions, studying
-              concepts, and writing clean code — built with zero question history.
+            <p style={{ fontSize: 13.5, maxWidth: 280, color: 'var(--text-secondary)' }}>
+              Academic AI intelligence for MCQs, step-by-step concepts, and clean code. Zero
+              stored question history.
             </p>
-            <span
-              style={{
-                alignSelf: 'flex-start',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 10.5,
-                letterSpacing: '0.09em',
-                textTransform: 'uppercase',
-                color: '#e8c7b8',
-                border: '1px solid rgba(217, 197, 165, 0.35)',
-                padding: '4px 10px',
-                borderRadius: 'var(--radius-sm)',
-              }}
-            >
-              No History · AI-Only
-            </span>
           </div>
 
           <div className="footer-col">
-            <h4>Product</h4>
+            <h4>Navigation</h4>
             <ul>
-              <li><Link to="/product">Overview</Link></li>
-              <li><Link to="/features">Features &amp; Modes</Link></li>
-              <li><Link to="/app">Web Workspace</Link></li>
-              <li><Link to="/technology">Architecture</Link></li>
+              <li><Link to="/">Home</Link></li>
+              <li><Link to="/product">Product</Link></li>
+              <li><Link to="/features">Features</Link></li>
+              <li><Link to="/app">Open App</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
-            <h4>Editorial &amp; Trust</h4>
+            <h4>Architecture</h4>
             <ul>
-              <li><Link to="/privacy">Privacy Design</Link></li>
-              <li><Link to="/about">Vision &amp; Principles</Link></li>
-              <li><Link to="/contact">Contact &amp; Feedback</Link></li>
+              <li><Link to="/technology">Technology</Link></li>
+              <li><Link to="/privacy">Privacy</Link></li>
+              <li><Link to="/about">About</Link></li>
+              <li><Link to="/contact">Contact</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
-            <h4>Source</h4>
+            <h4>Repository</h4>
             <ul>
               <li>
                 <a
@@ -60,7 +46,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  GitHub Repository
+                  GitHub<span className="footer-cursor" aria-hidden="true" />
                 </a>
               </li>
               <li>
@@ -69,7 +55,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Report an Issue
+                  Issues ↗
                 </a>
               </li>
               <li>
@@ -78,7 +64,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Setup Guide
+                  Setup Guide ↗
                 </a>
               </li>
             </ul>
@@ -86,8 +72,8 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>Study Guide — Built for focused academic work. No answer-key databases.</span>
-          <span>Extension toggle: Ctrl+Shift+A · Provider retention terms apply.</span>
+          <span>© Study Guide — AI-only academic platform. No answer-key database.</span>
+          <span>Toggle extension: Ctrl+Shift+A · Provider retention terms apply.</span>
         </div>
       </div>
     </footer>

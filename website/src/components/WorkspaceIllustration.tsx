@@ -1,15 +1,12 @@
 export function WorkspaceIllustration() {
   return (
-    <figure
+    <div
       style={{
-        margin: 0,
-        border: '1px solid #C2AA84',
-        borderRadius: 'var(--radius-md)',
-        background: '#FFF9F1',
-        overflow: 'hidden',
-        boxShadow: '0 18px 42px rgba(59, 16, 27, 0.08)',
+        border: '1px solid #30272A',
+        background: '#0F0C0D',
+        position: 'relative',
       }}
-      aria-label="STUDY GUIDE academic specimen folio illustration"
+      aria-label="Abstract academic intelligence lattice graphic"
     >
       <div
         style={{
@@ -17,93 +14,70 @@ export function WorkspaceIllustration() {
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '10px 16px',
-          background: '#3B101B',
-          color: '#F5EBDD',
+          borderBottom: '1px solid #30272A',
           fontFamily: 'var(--font-mono)',
-          fontSize: 10.5,
-          letterSpacing: '0.09em',
+          fontSize: 10,
+          letterSpacing: '0.14em',
           textTransform: 'uppercase',
+          color: '#A6A0A0',
         }}
       >
-        <span>Plate I · Study Folio</span>
-        <span>Ctrl+Shift+A</span>
+        <span>SYS · INTELLIGENCE MATRIX</span>
+        <span style={{ color: '#D7263D' }}>CTRL+SHIFT+A</span>
       </div>
 
       <svg
-        viewBox="0 0 460 330"
+        viewBox="0 0 420 380"
         width="100%"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="Editorial folio diagram illustrating mode selection, prompt text, diagram attachment, and structured answer output"
+        aria-label="Geometric knowledge network diagram in obsidian black and blood red"
       >
-        <rect width="460" height="330" fill="#FFF9F1" />
+        <rect width="420" height="380" fill="#0B090A" />
 
-        {/* Subtle ruled paper lines */}
+        {/* Orthogonal CAD Lattice */}
         <path
-          d="M28 54H432M28 192H432"
-          stroke="#D9C5A5"
-          strokeWidth="1"
+          d="M0 76H420M0 152H420M0 228H420M0 304H420M84 0V380M168 0V380M252 0V380M336 0V380"
+          stroke="#30272A"
+          strokeWidth="0.8"
+          strokeOpacity="0.6"
         />
 
-        {/* Mode tabs strip */}
-        <text x="28" y="38" fill="#6E263D" fontSize="10.5" fontFamily="monospace" fontWeight="700" letterSpacing="1.2">
-          I. MCQ
+        {/* Concentric Architectural Frames */}
+        <rect x="64" y="44" width="292" height="292" stroke="#45232C" strokeWidth="1" />
+        <rect x="108" y="88" width="204" height="204" stroke="#780014" strokeWidth="1" />
+        <path d="M210 26L364 190L210 354L56 190L210 26Z" stroke="#B00020" strokeWidth="1" strokeOpacity="0.7" />
+        <path d="M210 72L318 190L210 308L102 190L210 72Z" fill="#42121B" fillOpacity="0.5" stroke="#D7263D" strokeWidth="1.2" />
+
+        {/* Diagonal Routing Vectors */}
+        <line x1="64" y1="44" x2="356" y2="336" stroke="#30272A" strokeWidth="1" />
+        <line x1="356" y1="44" x2="64" y2="336" stroke="#30272A" strokeWidth="1" />
+
+        {/* Core Focal Node */}
+        <rect x="192" y="172" width="36" height="36" transform="rotate(45 210 190)" fill="#B00020" />
+        <rect x="204" y="184" width="12" height="12" transform="rotate(45 210 190)" fill="#F2EEEE" />
+
+        {/* Cardinal Mode Labels */}
+        <text x="210" y="34" textAnchor="middle" fill="#F2EEEE" fontSize="10" fontFamily="monospace" letterSpacing="2">
+          01 / MCQ
         </text>
-        <rect x="24" y="45" width="52" height="2" fill="#6E263D" />
-        <text x="112" y="38" fill="#73605B" fontSize="10.5" fontFamily="monospace" letterSpacing="1">
-          II. CODE
+        <text x="386" y="194" textAnchor="end" fill="#A6A0A0" fontSize="10" fontFamily="monospace" letterSpacing="1.6">
+          02 / CODE
         </text>
-        <text x="198" y="38" fill="#73605B" fontSize="10.5" fontFamily="monospace" letterSpacing="1">
-          III. EXPLAIN
+        <text x="210" y="366" textAnchor="middle" fill="#A6A0A0" fontSize="10" fontFamily="monospace" letterSpacing="1.6">
+          03 / EXPLAIN
         </text>
-        <text x="312" y="38" fill="#73605B" fontSize="10.5" fontFamily="monospace" letterSpacing="1">
-          IV. SMART
+        <text x="34" y="194" textAnchor="start" fill="#D7263D" fontSize="10" fontFamily="monospace" letterSpacing="1.6">
+          04 / SMART
         </text>
 
-        {/* Specimen question */}
-        <text x="28" y="82" fill="#8C4833" fontSize="10" fontFamily="monospace" letterSpacing="1">
-          SPECIMEN PROMPT · BIOLOGY
-        </text>
-        <text x="28" y="108" fill="#3B101B" fontSize="16" fontFamily="Georgia, serif" fontWeight="600">
-          Which organelle drives oxidative
-        </text>
-        <text x="28" y="130" fill="#3B101B" fontSize="16" fontFamily="Georgia, serif" fontWeight="600">
-          phosphorylation in eukaryotes?
-        </text>
-        <text x="28" y="158" fill="#61504C" fontSize="12" fontFamily="sans-serif">
-          A) Golgi apparatus   B) Mitochondria
-        </text>
-        <text x="28" y="176" fill="#61504C" fontSize="12" fontFamily="sans-serif">
-          C) Lysosome          D) Peroxisome
-        </text>
-
-        {/* Output Folio Box */}
-        <rect x="28" y="212" width="404" height="72" rx="4" fill="#F5EBDD" stroke="#C2AA84" />
-        <rect x="28" y="212" width="4" height="72" fill="#46533B" />
-        <text x="48" y="236" fill="#46533B" fontSize="10" fontFamily="monospace" fontWeight="700" letterSpacing="1.1">
-          DIRECT RESPONSE · MCQ ONLY
-        </text>
-        <text x="48" y="266" fill="#3B101B" fontSize="22" fontFamily="Georgia, serif" fontWeight="600">
-          B. Mitochondria
-        </text>
-
-        {/* Diagram attachment stamp */}
-        <rect x="330" y="226" width="84" height="44" rx="3" fill="#FFF9F1" stroke="#D9C5A5" />
-        <circle cx="352" cy="248" r="10" stroke="#C47B64" strokeWidth="1.2" />
-        <path d="M346 250C349 245 355 245 358 250" stroke="#C47B64" strokeWidth="1.2" />
-        <text x="369" y="245" fill="#61504C" fontSize="8.5" fontFamily="monospace">IMG</text>
-        <text x="369" y="256" fill="#46533B" fontSize="8.5" fontFamily="monospace">OK</text>
-
-        {/* Footer colophon inside plate */}
-        <line x1="28" y1="302" x2="432" y2="302" stroke="#E9DCD0" />
-        <text x="28" y="317" fill="#73605B" fontSize="9.5" fontFamily="monospace">
-          cache-control: no-store · historyStored: false
-        </text>
-        <text x="432" y="317" textAnchor="end" fill="#8C4833" fontSize="9.5" fontFamily="monospace">
-          SAMPLE
-        </text>
+        {/* Registration Crosshairs */}
+        <path d="M58 44H70M64 38V50" stroke="#D7263D" strokeWidth="1" />
+        <path d="M350 44H362M356 38V50" stroke="#D7263D" strokeWidth="1" />
+        <path d="M58 336H70M64 330V342" stroke="#D7263D" strokeWidth="1" />
+        <path d="M350 336H362M356 330V342" stroke="#D7263D" strokeWidth="1" />
       </svg>
-    </figure>
+    </div>
   );
 }

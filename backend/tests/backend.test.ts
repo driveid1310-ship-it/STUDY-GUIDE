@@ -25,6 +25,15 @@ function makeTestConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     maxQuestionChars: 2000,
     maxImageBytes: 1024 * 1024,
     allowByok: true,
+    databasePath: ':memory:',
+    encryptionMasterKey: Buffer.alloc(32, 7),
+    sessionTtlMs: 24 * 60 * 60 * 1000,
+    frontendUrl: 'http://localhost:5173',
+    google: {
+      clientId: '',
+      clientSecret: '',
+      redirectUri: 'http://localhost:8787/api/auth/google/callback',
+    },
     providers: {
       gemini: { apiKey: 'test-gemini-key', defaultModel: 'gemini-2.5-flash' },
       anthropic: { apiKey: '', defaultModel: 'claude-sonnet-4-6' },

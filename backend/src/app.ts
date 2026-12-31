@@ -1,11 +1,15 @@
 import express from 'express';
 import helmet from 'helmet';
 import type { AppConfig } from './config.js';
+import { OcryxDatabase } from './db.js';
+import { createOptionalAuth } from './middleware/auth.js';
 import { createCorsMiddleware } from './middleware/cors.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { UsageLimiter } from './middleware/rateLimit.js';
 import { type ProviderRegistry, createProviderRegistry } from './providers/index.js';
+import { type GoogleTokenVerifier, createAuthRouter } from './routes/auth.js';
 import { createHealthRouter } from './routes/health.js';
+import { createSettingsRouter } from './routes/settings.js';
 import { createSolveRouter } from './routes/solve.js';
 import { createUsageRouter } from './routes/usage.js';
 
@@ -13,11 +17,14 @@ export interface CreateAppOptions {
   config: AppConfig;
   registry?: ProviderRegistry;
   limiter?: UsageLimiter;
+  db?: OcryxDatabase;
+  googleVerifier?: GoogleTokenVerifier;
 }
 
 export function createApp(options: CreateAppOptions) {
   const { config } = options;
   const registry = options.registry ?? createProviderRegistry();
+  const db = options.db ?? new OcryxDatabase(config.databasePath);
   const limiter =
     options.limiter ??
     new UsageLimiter(
@@ -48,9 +55,14 @@ export function createApp(options: CreateAppOptions) {
     next();
   });
 
+  // Attach authenticated user context if a valid session cookie or Bearer token is present
+  app.use('/api', createOptionalAuth(db));
+
   app.use('/api', createHealthRouter(config, registry));
+  app.use('/api', createAuthRouter(config, db, options.googleVerifier));
+  app.use('/api', createSettingsRouter(config, db, registry));
   app.use('/api', createUsageRouter(limiter));
-  app.use('/api', createSolveRouter(config, registry, limiter));
+  app.use('/api', createSolveRouter(config, registry, limiter, db));
 
   app.use((_req, res) => {
     res.status(404).json({
@@ -63,5 +75,5 @@ export function createApp(options: CreateAppOptions) {
 
   app.use(errorHandler);
 
-  return { app, limiter, registry };
+  return { app, limiter, registry, db };
 }

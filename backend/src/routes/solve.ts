@@ -1,6 +1,9 @@
 import { Router } from 'express';
 import type { AppConfig } from '../config.js';
+import { decryptSecret } from '../crypto.js';
+import type { OcryxDatabase } from '../db.js';
 import { logger } from '../logger.js';
+import type { AuthenticatedRequest } from '../middleware/auth.js';
 import type { UsageLimiter } from '../middleware/rateLimit.js';
 import { createSolveRequestSchema, normalizeImageData } from '../middleware/validate.js';
 import { MODE_SYSTEM_PROMPTS, buildUserPrompt, extractDetectedType } from '../prompts.js';
@@ -10,7 +13,8 @@ import type { ProviderId, SolveResponse } from '../types.js';
 export function createSolveRouter(
   config: AppConfig,
   registry: ProviderRegistry,
-  limiter: UsageLimiter
+  limiter: UsageLimiter,
+  db?: OcryxDatabase
 ): Router {
   const router = Router();
   const schema = createSolveRequestSchema(config.maxQuestionChars, config.maxImageBytes);
@@ -33,10 +37,12 @@ export function createSolveRouter(
       }
 
       const payload = normalizeImageData(parsed.data);
+      const authReq = req as AuthenticatedRequest;
       const clientKey = limiter.getClientKey(req);
 
-      // Determine provider
-      const providerId: ProviderId = payload.provider ?? config.defaultProvider;
+      // Determine provider: explicit request -> synced account default -> server default
+      const providerId: ProviderId =
+        payload.provider ?? authReq.user?.defaultProvider ?? config.defaultProvider;
       const adapter = registry[providerId];
       if (!adapter) {
         res.status(400).json({
@@ -58,24 +64,48 @@ export function createSolveRouter(
         return;
       }
 
-      // Check BYOK vs owner-funded key
+      // Key resolution order:
+      // 1) Ephemeral X-Provider-Api-Key header (when ALLOW_BYOK=true)
+      // 2) Authenticated user's AES-256-GCM encrypted stored key (decrypted strictly in memory)
+      // 3) Server-configured provider key
       const byokHeader = req.headers['x-provider-api-key'];
-      const byokKey =
+      const headerByokKey =
         config.allowByok && typeof byokHeader === 'string' && byokHeader.trim().length >= 8
           ? byokHeader.trim()
           : '';
 
+      let accountStoredKey = '';
+      if (!headerByokKey && authReq.user && db) {
+        const stored = db.getUserApiKey(authReq.user.id, providerId);
+        if (stored) {
+          try {
+            accountStoredKey = decryptSecret(stored.encrypted, config.encryptionMasterKey);
+          } catch {
+            res.status(500).json({
+              error: {
+                code: 'DECRYPTION_FAILED',
+                message: `Could not decrypt your saved ${adapter.label} key. Please re-save it in API Settings.`,
+                provider: providerId,
+              },
+            });
+            return;
+          }
+        }
+      }
+
       const serverKey = config.providers[providerId].apiKey;
-      const apiKey = byokKey || serverKey;
-      const accessMode = byokKey ? 'byok' : 'owner-funded';
+      const apiKey = headerByokKey || accountStoredKey || serverKey;
+      const accessMode = headerByokKey || accountStoredKey ? 'byok' : 'owner-funded';
 
       if (!apiKey) {
         res.status(503).json({
           error: {
             code: 'PROVIDER_NOT_CONFIGURED',
-            message: config.allowByok
-              ? `No server API key is configured for ${adapter.label}. Configure it on the server or provide your own key in Settings (BYOK).`
-              : `No server API key is configured for ${adapter.label}.`,
+            message: authReq.user
+              ? `No API key is connected for ${adapter.label}. Add your key in API Settings (/settings) or switch to a connected provider.`
+              : config.allowByok
+                ? `No server API key is configured for ${adapter.label}. Sign in with Google to save your encrypted key in API Settings, or provide one via header.`
+                : `No server API key is configured for ${adapter.label}.`,
             provider: providerId,
           },
         });

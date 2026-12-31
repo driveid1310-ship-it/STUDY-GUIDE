@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 
 /**
- * Strict CORS middleware.
- * Allows explicitly configured origins and Chrome extension origins (`chrome-extension://...`).
+ * Strict CORS middleware supporting session cookies (`credentials: true`)
+ * strictly for explicitly allowed origins and Chrome extension origins.
  * In development, also permits localhost origins.
  */
 export function createCorsMiddleware(allowedOrigins: string[], nodeEnv: string) {
@@ -17,11 +17,12 @@ export function createCorsMiddleware(allowedOrigins: string[], nodeEnv: string) 
 
       if (allowSet.has(origin) || isExtension || isLocalDev) {
         res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
         res.setHeader('Vary', 'Origin');
-        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
         res.setHeader(
           'Access-Control-Allow-Headers',
-          'Content-Type, X-Client-Id, X-Provider-Api-Key'
+          'Content-Type, Authorization, X-Client-Id, X-Provider-Api-Key'
         );
         res.setHeader('Access-Control-Max-Age', '600');
       } else if (req.method === 'OPTIONS') {

@@ -3,10 +3,13 @@ import { loadConfig } from './config.js';
 import { logger } from './logger.js';
 
 const config = loadConfig();
-const { app, limiter } = createApp({ config });
+const { app, limiter, db } = createApp({ config });
 
-// Periodically prune expired in-memory rate-limit buckets
-const pruneTimer = setInterval(() => limiter.prune(), 5 * 60 * 1000);
+// Periodically prune expired in-memory rate-limit buckets and expired DB sessions
+const pruneTimer = setInterval(() => {
+  limiter.prune();
+  db.pruneExpiredSessions();
+}, 5 * 60 * 1000);
 pruneTimer.unref();
 
 const server = app.listen(config.port, () => {
@@ -36,6 +39,11 @@ function shutdown(signal: string): void {
   clearInterval(pruneTimer);
   server.close(() => {
     clearTimeout(forceTimer);
+    try {
+      db.close();
+    } catch {
+      // ignore close error during shutdown
+    }
     process.exit(0);
   });
 }

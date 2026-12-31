@@ -3,6 +3,8 @@ import type { AppConfig } from '../config.js';
 import type { OcryxDatabase, UserRecord } from '../db.js';
 
 export const SESSION_COOKIE_NAME = 'ocryx_session';
+export const ACCOUNTS_COOKIE_NAME = 'ocryx_accounts';
+export const MAX_SAVED_ACCOUNTS = 5;
 
 export interface AuthenticatedRequest extends Request {
   user?: UserRecord;
@@ -63,6 +65,43 @@ export function clearSessionCookie(res: Response, config: AppConfig): void {
     `${SESSION_COOKIE_NAME}=`,
     'Path=/',
     'Max-Age=0',
+    'HttpOnly',
+    'SameSite=Lax',
+  ];
+  if (config.nodeEnv === 'production') {
+    parts.push('Secure');
+  }
+  res.append('Set-Cookie', parts.join('; '));
+}
+
+export function extractAccountTokens(req: Request): string[] {
+  const cookies = parseCookies(req.headers.cookie);
+  const raw = cookies[ACCOUNTS_COOKIE_NAME] ?? '';
+  const list = raw
+    .split(',')
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 16);
+  const active = extractSessionToken(req);
+  if (active && !list.includes(active)) {
+    list.unshift(active);
+  }
+  return Array.from(new Set(list)).slice(0, MAX_SAVED_ACCOUNTS);
+}
+
+export function setAccountsCookie(
+  res: Response,
+  tokens: string[],
+  config: AppConfig
+): void {
+  const deduped = Array.from(new Set(tokens.filter((t) => t.length >= 16))).slice(
+    0,
+    MAX_SAVED_ACCOUNTS
+  );
+  const maxAgeSec = deduped.length > 0 ? Math.floor(config.sessionTtlMs / 1000) : 0;
+  const parts = [
+    `${ACCOUNTS_COOKIE_NAME}=${encodeURIComponent(deduped.join(','))}`,
+    'Path=/',
+    `Max-Age=${maxAgeSec}`,
     'HttpOnly',
     'SameSite=Lax',
   ];

@@ -8,9 +8,11 @@ import { logger } from '../logger.js';
 import {
   type AuthenticatedRequest,
   clearSessionCookie,
+  extractAccountTokens,
   extractSessionToken,
   parseCookies,
   requireAuth,
+  setAccountsCookie,
   setSessionCookie,
 } from '../middleware/auth.js';
 
@@ -114,6 +116,40 @@ const idTokenSchema = z.object({
   /** Optional flag for Chrome extension clients that authenticate via Bearer token. */
   returnBearerToken: z.boolean().optional(),
 });
+
+const accountUserIdSchema = z.object({
+  userId: z.string().min(1, 'userId is required.'),
+});
+
+function resolveSavedDeviceAccounts(
+  req: Parameters<typeof extractAccountTokens>[0],
+  db: OcryxDatabase
+) {
+  const tokens = extractAccountTokens(req);
+  const byUserId = new Map<string, { token: string; user: UserRecord; expiresAt: string }>();
+  for (const tok of tokens) {
+    const sess = db.getSessionWithUser(tok);
+    if (!sess) continue;
+    if (!byUserId.has(sess.user.id)) {
+      byUserId.set(sess.user.id, { token: tok, user: sess.user, expiresAt: sess.expiresAt });
+    }
+  }
+  return Array.from(byUserId.values());
+}
+
+function appendAccountSession(
+  req: Parameters<typeof extractAccountTokens>[0],
+  res: ResponseLike,
+  db: OcryxDatabase,
+  config: AppConfig,
+  userId: string,
+  newToken: string
+) {
+  const existing = resolveSavedDeviceAccounts(req, db).filter((entry) => entry.user.id !== userId);
+  const nextTokens = [newToken, ...existing.map((e) => e.token)];
+  setSessionCookie(res as Parameters<typeof setSessionCookie>[0], newToken, config);
+  setAccountsCookie(res as Parameters<typeof setAccountsCookie>[0], nextTokens, config);
+}
 
 export function createAuthRouter(
   config: AppConfig,
@@ -253,7 +289,7 @@ export function createAuthRouter(
 
       clearTempOAuthCookie(res, OAUTH_STATE_COOKIE, isProd);
       clearTempOAuthCookie(res, OAUTH_VERIFIER_COOKIE, isProd);
-      setSessionCookie(res, session.rawToken, config);
+      appendAccountSession(req, res, db, config, user.id, session.rawToken);
 
       logger.info('google_login_success', { isNewUser, userId: user.id });
       res.redirect(302, `${config.frontendUrl}/settings?signed_in=1`);
@@ -297,7 +333,7 @@ export function createAuthRouter(
       });
       const session = db.createSession(user.id, config.sessionTtlMs, req.headers['user-agent']);
 
-      setSessionCookie(res, session.rawToken, config);
+      appendAccountSession(req, res, db, config, user.id, session.rawToken);
       logger.info('google_token_login_success', { isNewUser, userId: user.id });
 
       res.status(isNewUser ? 201 : 200).json({
@@ -343,13 +379,130 @@ export function createAuthRouter(
     });
   });
 
+  /**
+   * Lists all currently authenticated Google accounts saved on this device.
+   * NEVER returns session tokens or API keys.
+   */
+  router.get('/auth/accounts', (req, res) => {
+    const authReq = req as AuthenticatedRequest;
+    const saved = resolveSavedDeviceAccounts(req, db);
+    const activeUserId = authReq.user?.id ?? null;
+
+    res.json({
+      activeUserId,
+      accounts: saved.map((entry) => ({
+        ...serializeUser(entry.user),
+        active: entry.user.id === activeUserId,
+        expiresAt: entry.expiresAt,
+      })),
+    });
+  });
+
+  /**
+   * Switches the active session to another already-authenticated Google account on this device.
+   * Strictly checks that the target userId has a valid session inside this device's HttpOnly cookie.
+   */
+  router.post('/auth/switch', (req, res) => {
+    const parsed = accountUserIdSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Valid userId is required.' },
+      });
+      return;
+    }
+
+    const saved = resolveSavedDeviceAccounts(req, db);
+    const target = saved.find((entry) => entry.user.id === parsed.data.userId);
+    if (!target) {
+      res.status(403).json({
+        error: {
+          code: 'ACCOUNT_NOT_AUTHENTICATED',
+          message: 'That Google account is not signed in on this device.',
+        },
+      });
+      return;
+    }
+
+    setSessionCookie(res, target.token, config);
+    setAccountsCookie(
+      res,
+      [target.token, ...saved.filter((e) => e.user.id !== target.user.id).map((e) => e.token)],
+      config
+    );
+
+    logger.info('account_switched', { userId: target.user.id });
+    res.json({
+      ok: true,
+      authenticated: true,
+      user: serializeUser(target.user),
+    });
+  });
+
+  /**
+   * Removes a remembered Google account from THIS device (revokes its local session only).
+   * NEVER deletes the server-side user account or encrypted API keys.
+   */
+  router.post('/auth/accounts/remove', (req, res) => {
+    const parsed = accountUserIdSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Valid userId is required.' },
+      });
+      return;
+    }
+
+    const authReq = req as AuthenticatedRequest;
+    const saved = resolveSavedDeviceAccounts(req, db);
+    const target = saved.find((entry) => entry.user.id === parsed.data.userId);
+    if (target) {
+      db.deleteSession(target.token);
+    }
+
+    const remaining = saved.filter((entry) => entry.user.id !== parsed.data.userId);
+    setAccountsCookie(res, remaining.map((e) => e.token), config);
+
+    let nextActive: UserRecord | null = authReq.user ?? null;
+    if (authReq.user?.id === parsed.data.userId) {
+      const replacement = remaining[0] ?? null;
+      if (replacement) {
+        setSessionCookie(res, replacement.token, config);
+        nextActive = replacement.user;
+      } else {
+        clearSessionCookie(res, config);
+        nextActive = null;
+      }
+    }
+
+    res.json({
+      ok: true,
+      authenticated: Boolean(nextActive),
+      user: nextActive ? serializeUser(nextActive) : null,
+      accounts: remaining.map((entry) => ({
+        ...serializeUser(entry.user),
+        active: entry.user.id === nextActive?.id,
+        expiresAt: entry.expiresAt,
+      })),
+    });
+  });
+
   router.post('/auth/logout', (req, res) => {
     const token = extractSessionToken(req);
     if (token) {
       db.deleteSession(token);
     }
+    const remaining = resolveSavedDeviceAccounts(req, db).filter((e) => e.token !== token);
+    setAccountsCookie(res, remaining.map((e) => e.token), config);
+    if (remaining[0]) {
+      setSessionCookie(res, remaining[0].token, config);
+      res.json({
+        ok: true,
+        authenticated: true,
+        user: serializeUser(remaining[0].user),
+      });
+      return;
+    }
     clearSessionCookie(res, config);
-    res.json({ ok: true, authenticated: false });
+    res.json({ ok: true, authenticated: false, user: null });
   });
 
   return router;

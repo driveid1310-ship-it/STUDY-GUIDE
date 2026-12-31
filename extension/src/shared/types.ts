@@ -37,7 +37,7 @@ export interface StudyGuidePreferences {
   provider: ProviderId;
   /** Optional BYOK key stored locally only if user explicitly opts in. */
   byokKey: string;
-  /** Single source of truth for Study Guide ON/OFF state. */
+  /** Single source of truth for OCRYX ON/OFF state. */
   enabled: boolean;
   /** Anonymous non-content ID used solely for backend rate limiting / quotas. */
   clientId: string;

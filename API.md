@@ -1,4 +1,4 @@
-# API Reference — STUDY GUIDE Backend
+# API Reference — OCRYX Backend
 
 Base URL (local development): `http://localhost:8787`
 
@@ -12,7 +12,7 @@ Returns server status, no-history flag, and provider configuration summary (neve
 ```json
 {
   "status": "ok",
-  "service": "study-guide-api",
+  "service": "ocryx-api",
   "version": "1.0.0",
   "defaultProvider": "gemini",
   "aiConfigured": true,

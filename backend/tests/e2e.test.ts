@@ -28,7 +28,7 @@ function makeLiveLikeConfig(overrides: Partial<AppConfig> = {}): AppConfig {
   };
 }
 
-describe('STUDY GUIDE — End-to-End HTTP Acceptance (Mocked Upstream Provider)', () => {
+describe('OCRYX — End-to-End HTTP Acceptance (Mocked Upstream Provider)', () => {
   const servers: Array<{ close: (cb?: () => void) => void }> = [];
 
   afterEach(async () => {

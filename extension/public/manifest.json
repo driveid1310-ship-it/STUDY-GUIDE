@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "STUDY GUIDE",
+  "name": "OCRYX",
   "version": "1.0.0",
   "description": "Your Intelligent AI Study Companion — AI-only study assistant with MCQ, Code, Explanation, and Smart modes. Toggle ON/OFF with Ctrl+Shift+A. No question history.",
   "icons": {
@@ -11,7 +11,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "STUDY GUIDE — AI Study Companion",
+    "default_title": "OCRYX — AI Study Companion",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png"
@@ -39,12 +39,12 @@
     }
   ],
   "commands": {
-    "toggle-study-guide": {
+    "toggle-ocryx": {
       "suggested_key": {
         "default": "Ctrl+Shift+A",
         "mac": "Command+Shift+A"
       },
-      "description": "Toggle STUDY GUIDE ON/OFF (OFF removes assistant UI and clears temporary session data)"
+      "description": "Toggle OCRYX ON/OFF (OFF removes assistant UI and clears temporary session data)"
     }
   },
   "content_security_policy": {

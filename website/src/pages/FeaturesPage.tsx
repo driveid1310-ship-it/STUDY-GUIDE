@@ -36,8 +36,8 @@ const CAPABILITIES = [
 
 export function FeaturesPage() {
   usePageMeta(
-    'Features — STUDY GUIDE',
-    'Complete breakdown of STUDY GUIDE response modes, image support, cancellation, syntax highlighting, and privacy-first controls.'
+    'Features — OCRYX',
+    'Complete breakdown of OCRYX response modes, image support, cancellation, syntax highlighting, and privacy-first controls.'
   );
 
   return (

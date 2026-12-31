@@ -33,9 +33,9 @@ export function Navbar() {
         Skip to main content
       </a>
       <div className="nav-inner">
-        <Link to="/" className="brand-link" aria-label="STUDY GUIDE Home">
+        <Link to="/" className="brand-link" aria-label="OCRYX Home">
           <BrandMark size={26} />
-          <span>Study Guide</span>
+          <span>OCRYX</span>
         </Link>
 
         <nav className="nav-desktop" aria-label="Primary navigation">

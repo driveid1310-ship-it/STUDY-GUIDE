@@ -15,10 +15,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('STUDY GUIDE Extension — Manifest V3 & Permissions', () => {
+describe('OCRYX Extension — Manifest V3 & Permissions', () => {
   it('uses Manifest V3 with required entrypoints and CSP', () => {
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.name).toBe('STUDY GUIDE');
+    expect(manifest.name).toBe('OCRYX');
     expect(manifest.background.service_worker).toBe('service-worker.js');
     expect(manifest.action.default_popup).toBe('popup.html');
     expect(manifest.options_page).toBe('options.html');
@@ -35,13 +35,13 @@ describe('STUDY GUIDE Extension — Manifest V3 & Permissions', () => {
   });
 
   it('registers Ctrl+Shift+A as the sole global keyboard command', () => {
-    expect(Object.keys(manifest.commands)).toEqual(['toggle-study-guide']);
-    expect(manifest.commands['toggle-study-guide'].suggested_key.default).toBe('Ctrl+Shift+A');
-    expect(manifest.commands['toggle-study-guide'].suggested_key.mac).toBe('Command+Shift+A');
+    expect(Object.keys(manifest.commands)).toEqual(['toggle-ocryx']);
+    expect(manifest.commands['toggle-ocryx'].suggested_key.default).toBe('Ctrl+Shift+A');
+    expect(manifest.commands['toggle-ocryx'].suggested_key.mac).toBe('Command+Shift+A');
   });
 });
 
-describe('STUDY GUIDE Extension — SessionStateManager (Ctrl+Shift+A Toggle)', () => {
+describe('OCRYX Extension — SessionStateManager (Ctrl+Shift+A Toggle)', () => {
   function createHarness(initialEnabled = true, debounceMs = 180) {
     let persisted = initialEnabled;
     const onDeactivate = vi.fn();
@@ -132,7 +132,7 @@ describe('STUDY GUIDE Extension — SessionStateManager (Ctrl+Shift+A Toggle)', 
   });
 });
 
-describe('STUDY GUIDE Extension — No-History Storage Sanitization', () => {
+describe('OCRYX Extension — No-History Storage Sanitization', () => {
   it('strips question, answer, and image fields from preference patches', () => {
     const clean = sanitizePreferencePatch({
       mode: 'code',
@@ -173,7 +173,7 @@ describe('STUDY GUIDE Extension — No-History Storage Sanitization', () => {
   });
 });
 
-describe('STUDY GUIDE Extension — Safe Markdown & Code Tokenization', () => {
+describe('OCRYX Extension — Safe Markdown & Code Tokenization', () => {
   it('splits prose and fenced code blocks cleanly without HTML injection', () => {
     const raw =
       'Here is the fix:\n```python\ndef add(a, b):\n    # sum\n    return a + b\n```\nTime complexity: O(1)';
@@ -195,7 +195,7 @@ describe('STUDY GUIDE Extension — Safe Markdown & Code Tokenization', () => {
   });
 });
 
-describe('STUDY GUIDE Extension — Google Docs Detection', () => {
+describe('OCRYX Extension — Google Docs Detection', () => {
   it('accurately detects Google Docs document URLs', () => {
     expect(isGoogleDocsDocument('https://docs.google.com/document/d/1abc123/edit')).toBe(true);
     expect(isGoogleDocsDocument('https://docs.google.com/spreadsheets/d/1abc123/edit')).toBe(false);
@@ -203,7 +203,7 @@ describe('STUDY GUIDE Extension — Google Docs Detection', () => {
   });
 });
 
-describe('STUDY GUIDE Extension — API Client', () => {
+describe('OCRYX Extension — API Client', () => {
   it('sends BYOK header when configured and uses no-store cache policy', async () => {
     const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
       const headers = init.headers as Record<string, string>;

@@ -62,8 +62,8 @@ function formatBytes(bytes: number): string {
 
 export function AppWorkspacePage() {
   usePageMeta(
-    'Workspace (/app) — STUDY GUIDE',
-    'Live STUDY GUIDE AI workspace supporting MCQ, Code, Explanation, and Smart modes with temporary in-memory image upload and zero question history.'
+    'Workspace (/app) — OCRYX',
+    'Live OCRYX AI workspace supporting MCQ, Code, Explanation, and Smart modes with temporary in-memory image upload and zero question history.'
   );
 
   // Pure in-memory session state (never persisted to browser storage)
@@ -118,7 +118,7 @@ export function AppWorkspacePage() {
       setBackendStatus('offline');
       setHealth(null);
       setHealthMessage(
-        'No backend URL configured. Enter your running STUDY GUIDE API URL in Settings (for local development: http://localhost:8787).'
+        'No backend URL configured. Enter your running OCRYX API URL in Settings (for local development: http://localhost:8787).'
       );
       return;
     }

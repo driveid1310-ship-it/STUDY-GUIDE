@@ -1,4 +1,4 @@
-# Security — STUDY GUIDE
+# Security — OCRYX
 
 ## Implemented Controls
 

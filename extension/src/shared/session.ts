@@ -8,7 +8,7 @@ export interface SessionStateAdapter {
 }
 
 /**
- * Centralized single source of truth for Study Guide ON/OFF activation state.
+ * Centralized single source of truth for OCRYX ON/OFF activation state.
  *
  * Guarantees:
  * - Persists ONLY the `enabled` boolean — never questions, answers, or images.

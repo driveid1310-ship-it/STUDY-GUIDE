@@ -1,4 +1,4 @@
-# Architecture — STUDY GUIDE
+# Architecture — OCRYX
 
 ## High-Level Flow
 
@@ -6,7 +6,7 @@
 Chrome Extension (Popup / Floating Assistant)
        |
        v  HTTPS POST /api/solve  (Cache-Control: no-store)
-Study Guide Backend API (Node.js + Express + TypeScript)
+OCRYX Backend API (Node.js + Express + TypeScript)
        |
        v  Helmet + Strict CORS + Zod Validation + Rate Limiter
 Mode Router (mcq | code | explanation | smart)
@@ -25,7 +25,7 @@ Chrome Extension
 - **Background Service Worker** (`src/background/service-worker.ts`):
   - Routes solve requests to the backend with `AbortController` cancellation.
   - Handles `chrome.commands` (`toggle-assistant` = `Alt+Shift+S`, `emergency-close` = `Alt+Shift+E`).
-  - Registers the `"Ask STUDY GUIDE"` context menu for selected text.
+  - Registers the `"Ask OCRYX"` context menu for selected text.
   - Broadcasts `EMERGENCY_CLOSE` to active tabs and sets `sessionActive: false`.
 - **Content Script** (`src/content/`):
   - Bundled as a self-contained IIFE (`dist/content.js`) so MV3 never encounters ES-module chunk errors.

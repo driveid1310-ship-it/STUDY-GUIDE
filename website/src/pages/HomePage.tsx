@@ -44,7 +44,7 @@ const MODE_DETAILS: Record<
 
 export function HomePage() {
   usePageMeta(
-    'STUDY GUIDE — Academic AI Intelligence',
+    'OCRYX — Academic AI Intelligence',
     'A Blood Red × Obsidian Black academic AI intelligence workspace and Chrome MV3 extension for MCQs, step-by-step concepts, and clean code with zero question history.'
   );
 
@@ -63,7 +63,7 @@ export function HomePage() {
               Academic Platform · Web + Chrome MV3
             </span>
             <h1 className="display-hero">
-              Study<span className="hero-star-sep" aria-hidden="true" />Guide
+              OC<span className="hero-star-sep" aria-hidden="true" />RYX
             </h1>
             <div className="display-sub">Academic AI Intelligence</div>
             <p className="hero-lede">
@@ -109,7 +109,7 @@ export function HomePage() {
           </div>
           <p className="editorial-statement">
             Most study tools bury simple answers inside noisy chat feeds and store every question
-            you ask. Study Guide removes the clutter: four disciplined modes, multi-provider AI
+            you ask. OCRYX removes the clutter: four disciplined modes, multi-provider AI
             routing, temporary image handling, and zero persistent history.
           </p>
         </div>
@@ -130,7 +130,7 @@ export function HomePage() {
           </div>
 
           <div className="modes-split">
-            <div className="modes-index-col" role="tablist" aria-label="Study Guide AI modes">
+            <div className="modes-index-col" role="tablist" aria-label="OCRYX AI modes">
               {MODES.map((m, idx) => (
                 <button
                   key={m.id}

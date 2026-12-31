@@ -1,4 +1,4 @@
-# Setup Guide — STUDY GUIDE
+# Setup Guide — OCRYX
 
 ## Prerequisites
 
@@ -54,7 +54,7 @@ npm run build:extension
 2. Toggle **Developer mode** ON (top right).
 3. Click **Load unpacked**.
 4. Select `STUDY-GUIDE/extension/dist`.
-5. Pin **STUDY GUIDE** to your toolbar.
+5. Pin **OCRYX** to your toolbar.
 
 ## 5. Run the Website & `/app` Workspace
 
@@ -81,7 +81,7 @@ npm test
 
 ## Keyboard Shortcut
 
-- **Toggle Study Guide ON/OFF (sole global shortcut):** `Ctrl+Shift+A` (`Command+Shift+A` on macOS)
+- **Toggle OCRYX ON/OFF (sole global shortcut):** `Ctrl+Shift+A` (`Command+Shift+A` on macOS)
   - ON → OFF: removes floating assistant UI, stops accepting requests, aborts pending requests, clears temporary data, sets popup to OFF.
   - OFF → ON: starts a completely fresh empty session (never restores old questions/answers/images).
   - *Chrome conflict note:* Some Chrome builds assign `Ctrl+Shift+A` to Tab Search. If Chrome intercepts it, reassign it at `chrome://extensions/shortcuts`.

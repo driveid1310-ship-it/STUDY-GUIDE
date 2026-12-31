@@ -1,10 +1,10 @@
-# STUDY GUIDE
+# OCRYX
 
 [![CI](https://github.com/driveid1310-ship-it/STUDY-GUIDE/actions/workflows/ci.yml/badge.svg)](https://github.com/driveid1310-ship-it/STUDY-GUIDE/actions/workflows/ci.yml)
 
 **Your Intelligent AI Study Companion.**
 
-STUDY GUIDE is an AI-only Chrome Manifest V3 extension paired with a secure Node.js/TypeScript backend and a complete web product (`/` public site + `/app` live AI workspace). Built for NEET students, college learners, programmers, and general learners.
+OCRYX is an AI-only Chrome Manifest V3 extension paired with a secure Node.js/TypeScript backend and a complete web product (`/` public site + `/app` live AI workspace). Built for NEET students, college learners, programmers, and general learners.
 
 ## Key Features
 

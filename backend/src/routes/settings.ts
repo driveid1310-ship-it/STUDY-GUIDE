@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppConfig } from '../config.js';
-import { decryptSecret, encryptSecret, maskApiKey } from '../crypto.js';
+import { decryptSecretWithFallback, encryptSecret, maskApiKey } from '../crypto.js';
 import type { OcryxDatabase } from '../db.js';
 import { logger } from '../logger.js';
 import { type AuthenticatedRequest, requireAuth } from '../middleware/auth.js';
@@ -188,7 +188,12 @@ export function createSettingsRouter(
 
     let plainKey: string;
     try {
-      plainKey = decryptSecret(saved.encrypted, config.encryptionMasterKey);
+      const decrypted = decryptSecretWithFallback(
+        saved.encrypted,
+        config.encryptionMasterKey,
+        config.previousEncryptionKeys
+      );
+      plainKey = decrypted.plaintext;
     } catch {
       res.status(500).json({
         error: {

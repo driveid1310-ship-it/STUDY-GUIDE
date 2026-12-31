@@ -18,6 +18,7 @@ export interface AppConfig {
   allowByok: boolean;
   databasePath: string;
   encryptionMasterKey: Buffer;
+  previousEncryptionKeys: Buffer[];
   sessionTtlMs: number;
   frontendUrl: string;
   google: {
@@ -72,6 +73,16 @@ function resolveEncryptionKey(nodeEnv: string): Buffer {
   return devEphemeralKey;
 }
 
+function parsePreviousEncryptionKeys(): Buffer[] {
+  const raw = process.env.ENCRYPTION_PREVIOUS_KEYS?.trim();
+  if (!raw) return [];
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((k) => parseMasterKey(k));
+}
+
 export function loadConfig(): AppConfig {
   const nodeEnv = process.env.NODE_ENV ?? 'development';
   const corsRaw =
@@ -102,6 +113,7 @@ export function loadConfig(): AppConfig {
     allowByok: (process.env.ALLOW_BYOK ?? 'true').toLowerCase() !== 'false',
     databasePath: process.env.DATABASE_PATH?.trim() || './data/ocryx.sqlite',
     encryptionMasterKey: resolveEncryptionKey(nodeEnv),
+    previousEncryptionKeys: parsePreviousEncryptionKeys(),
     sessionTtlMs: parseIntEnv('SESSION_TTL_DAYS', 14, 1, 90) * 24 * 60 * 60 * 1000,
     frontendUrl,
     google: {

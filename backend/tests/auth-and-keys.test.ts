@@ -1,9 +1,12 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import type { AppConfig } from '../src/config.js';
-import { decryptSecret, encryptSecret, maskApiKey } from '../src/crypto.js';
+import { decryptSecret, decryptSecretWithFallback, encryptSecret, maskApiKey } from '../src/crypto.js';
 import { OcryxDatabase } from '../src/db.js';
 import type { GoogleTokenVerifier } from '../src/routes/auth.js';
 import type { ProviderRegistry } from '../src/providers/index.js';
@@ -28,6 +31,7 @@ function makeConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     allowByok: true,
     databasePath: ':memory:',
     encryptionMasterKey: TEST_MASTER_KEY,
+    previousEncryptionKeys: [],
     sessionTtlMs: 24 * 60 * 60 * 1000,
     frontendUrl: 'http://localhost:5173',
     google: {
@@ -328,5 +332,72 @@ describe('OCRYX — Google Auth, Encrypted Keys, Isolation & Cross-Device Sync',
     expect(switchRes.status).toBe(200);
     expect(switchRes.body.provider).toBe('gemini');
     expect(capture.calls.at(-1)?.req.apiKey).toBe('AIzaSyGeminiKey12345678');
+  });
+
+  it('blocks cross-site cookie-authenticated mutations via CSRF Origin guard (403)', async () => {
+    const { app } = setup();
+    const login = await request(app)
+      .post('/api/auth/google/token')
+      .send({ idToken: 'valid-alice-token-1234567890' });
+    const cookie = login.headers['set-cookie'] as unknown as string[];
+
+    // Untrusted Origin must be rejected
+    const csrfBlocked = await request(app)
+      .put('/api/settings/keys/openai')
+      .set('Cookie', cookie)
+      .set('Origin', 'https://attacker.example')
+      .send({ apiKey: 'sk-evil-csrf-attempt-1234' });
+    expect(csrfBlocked.status).toBe(403);
+    expect(csrfBlocked.body.error.code).toBe('CSRF_ORIGIN_DENIED');
+
+    // Allowed Origin succeeds
+    const allowed = await request(app)
+      .put('/api/settings/keys/openai')
+      .set('Cookie', cookie)
+      .set('Origin', 'http://localhost:5173')
+      .send({ apiKey: 'sk-legit-origin-key-1234' });
+    expect(allowed.status).toBe(200);
+  });
+
+  it('supports zero-downtime ENCRYPTION_MASTER_KEY rotation via previousEncryptionKeys', () => {
+    const oldKey = crypto.randomBytes(32);
+    const newKey = crypto.randomBytes(32);
+    const encryptedWithOld = encryptSecret('sk-rotate-me-987654', oldKey);
+
+    const rotated = decryptSecretWithFallback(encryptedWithOld, newKey, [oldKey]);
+    expect(rotated.plaintext).toBe('sk-rotate-me-987654');
+    expect(rotated.usedPreviousKey).toBe(true);
+  });
+
+  it('persists users, sessions, encrypted keys, and preferences across SQLite restarts', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ocryx-db-test-'));
+    const dbFile = path.join(tmpDir, 'ocryx.sqlite');
+
+    try {
+      const db1 = new OcryxDatabase(dbFile);
+      const { user } = db1.upsertGoogleUser({
+        googleSub: 'sub-persist',
+        email: 'persist@example.com',
+        name: 'Persist User',
+      });
+      const session = db1.createSession(user.id, 60_000);
+      const enc = encryptSecret('AIzaSyPersistKey123456', TEST_MASTER_KEY);
+      db1.upsertUserApiKey(user.id, 'gemini', enc, maskApiKey('AIzaSyPersistKey123456'), 'connected');
+      db1.updateDefaultProvider(user.id, 'gemini');
+      db1.close();
+
+      // Re-open fresh instance simulating process restart
+      const db2 = new OcryxDatabase(dbFile);
+      dbs.push(db2);
+      const reloadedSession = db2.getSessionWithUser(session.rawToken);
+      expect(reloadedSession?.user.email).toBe('persist@example.com');
+      expect(reloadedSession?.user.defaultProvider).toBe('gemini');
+      const reloadedKey = db2.getUserApiKey(user.id, 'gemini');
+      expect(reloadedKey).not.toBeNull();
+      expect(decryptSecret(reloadedKey!.encrypted, TEST_MASTER_KEY)).toBe('AIzaSyPersistKey123456');
+    } finally {
+      // cleanup best-effort after afterEach closes db2
+      setTimeout(() => fs.rmSync(tmpDir, { recursive: true, force: true }), 50);
+    }
   });
 });

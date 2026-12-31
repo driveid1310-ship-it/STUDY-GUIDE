@@ -21,6 +21,7 @@ function makeLiveLikeConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     allowByok: true,
     databasePath: ':memory:',
     encryptionMasterKey: Buffer.alloc(32, 9),
+    previousEncryptionKeys: [],
     sessionTtlMs: 24 * 60 * 60 * 1000,
     frontendUrl: 'https://study-guide.example',
     google: {

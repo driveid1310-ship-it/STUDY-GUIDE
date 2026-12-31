@@ -27,6 +27,7 @@ function makeTestConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     allowByok: true,
     databasePath: ':memory:',
     encryptionMasterKey: Buffer.alloc(32, 7),
+    previousEncryptionKeys: [],
     sessionTtlMs: 24 * 60 * 60 * 1000,
     frontendUrl: 'http://localhost:5173',
     google: {

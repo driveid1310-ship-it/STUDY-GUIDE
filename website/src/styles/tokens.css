@@ -1,74 +1,74 @@
 :root {
-  /* Brand — Oxblood & Wine */
-  --oxblood: #3b101b;
-  --deep-wine: #4a1928;
-  --burgundy: #6e263d;
-  --burgundy-hover: #581d30;
+  /* Primary Backgrounds */
+  --bg-obsidian: #090909;
+  --bg-charcoal: #151515;
+  --bg-elevated: #202020;
 
-  /* Surfaces — Warm Paper Hierarchy */
-  --parchment: #f5ebdd;
-  --ivory: #fff9f1;
-  --blush: #e9dcd0;
-  --blush-deep: #dfd0c1;
+  /* Brand Reds */
+  --red-blood: #780014;
+  --red-crimson: #b00020;
+  --red-bright: #d7263d;
+  --wine-dark: #42121b;
 
-  /* Accents & Borders */
-  --terracotta: #c47b64;
-  --terracotta-text: #8c4833;
-  --sand: #d9c5a5;
-  --sand-strong: #c2aa84;
+  /* Typography */
+  --text-primary: #f2eeee;
+  --text-secondary: #a6a0a0;
+  --text-muted: #8c8585;
 
-  /* Text — Espresso Scale (WCAG AA+ on parchment/ivory) */
-  --espresso: #382a29;
-  --espresso-body: #473836;
-  --espresso-muted: #61504c;
-  --espresso-faint: #73605b;
-
-  /* Status — Muted Sage */
-  --sage: #87917a;
-  --sage-deep: #46533b;
-  --sage-tint: rgba(135, 145, 122, 0.16);
-  --sage-border: rgba(70, 83, 59, 0.35);
-
-  /* Semantic Alerts */
-  --warn-bg: #f6e7d4;
-  --warn-border: #c47b64;
-  --warn-text: #6e3523;
-  --danger-bg: #f4dfdc;
-  --danger-border: #a34343;
-  --danger-text: #6e1f26;
-
-  /* Code Surfaces — Deep Wine Editorial */
-  --code-bg: #35111b;
-  --code-header: #461725;
-  --code-ink: #f8f0e6;
-  --code-border: rgba(217, 197, 165, 0.24);
+  /* Borders & Hairlines */
+  --border-primary: #30272a;
+  --border-secondary: #45232c;
 
   /* Semantic Aliases */
-  --bg: var(--parchment);
-  --surface: var(--ivory);
-  --surface-alt: var(--blush);
-  --text: var(--espresso);
-  --text-muted: var(--espresso-muted);
-  --border: var(--sand);
-  --border-strong: var(--sand-strong);
+  --bg: var(--bg-obsidian);
+  --surface: var(--bg-charcoal);
+  --surface-alt: var(--bg-elevated);
+  --border: var(--border-primary);
+  --border-strong: var(--border-secondary);
 
-  /* Typography — Editorial Serif + Clean Sans + Sparingly Used Mono */
-  --font-display: 'Fraunces', Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Alert / Status Surfaces (strictly within palette) */
+  --status-ok-bg: #181315;
+  --status-ok-border: #63585b;
+  --status-ok-text: #f2eeee;
+
+  --warn-bg: #231215;
+  --warn-border: #780014;
+  --warn-text: #f2d5da;
+
+  --danger-bg: #2a0d13;
+  --danger-border: #b00020;
+  --danger-text: #f7c7cf;
+
+  /* Code Surfaces */
+  --code-bg: #0e0a0b;
+  --code-header: #1a1113;
+  --code-ink: #f2eeee;
+  --code-border: var(--border-secondary);
+
+  /* Typography Families */
+  --font-display: 'Barlow Condensed', 'Impact', 'Arial Narrow', sans-serif;
+  --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Layout */
-  --container-max: 1180px;
-  --container-narrow: 840px;
-  --nav-height: 70px;
+  /* Architectural Grid Frame */
+  --rail-inset: 24px;
+  --nav-height: 68px;
+  --container-max: 1360px;
+  --container-narrow: 920px;
 
-  /* Radii — restrained book-press geometry */
-  --radius-sm: 3px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  /* Sharp Zero-Radius Architectural Geometry */
+  --radius-none: 0px;
+  --radius-pill: 999px;
 
-  /* Motion — calm & purposeful */
+  /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 150ms;
-  --dur-med: 240ms;
+  --dur-fast: 160ms;
+  --dur-med: 280ms;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --rail-inset: 12px;
+    --nav-height: 62px;
+  }
 }

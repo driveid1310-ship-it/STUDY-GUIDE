@@ -1,22 +1,20 @@
 import { Link, usePageMeta } from '../lib/router';
 
 export function NotFoundPage() {
-  usePageMeta('Page Not Found — Study Guide', 'The requested route does not exist.');
+  usePageMeta('404 — STUDY GUIDE', 'The requested route does not exist.');
 
   return (
-    <section className="section band-parchment" style={{ borderTop: 'none', paddingBlock: 112 }}>
-      <div className="container-narrow" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
-        <span className="badge badge-burgundy">404 · Not Found</span>
-        <h1 className="display-title" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.25rem)' }}>
-          This page could not be found.
-        </h1>
-        <p className="lead" style={{ maxWidth: 460 }}>
-          The link may be outdated or mistyped. Return to the main edition or open the academic
+    <section className="closing-finale" style={{ borderTop: 'none' }}>
+      <div className="container">
+        <span className="micro-label micro-label-red">Error 404</span>
+        <h2>Route Not Found</h2>
+        <p className="lead" style={{ maxWidth: 460, margin: '0 auto 32px' }}>
+          The requested path does not exist. Return to the main interface or launch the live AI
           workspace directly.
         </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'center' }}>
           <Link to="/" className="btn btn-primary">Return Home</Link>
-          <Link to="/app" className="btn btn-secondary">Open /app Workspace</Link>
+          <Link to="/app" className="btn btn-secondary">Open /app</Link>
         </div>
       </div>
     </section>

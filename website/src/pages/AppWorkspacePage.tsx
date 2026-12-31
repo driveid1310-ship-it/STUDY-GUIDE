@@ -330,25 +330,25 @@ export function AppWorkspacePage() {
   const modeMeta = MODES.find((m) => m.id === mode);
 
   const statusBadge = (() => {
-    if (demoMode) return <span className="badge badge-warn">Demo Mode (Sample Data)</span>;
-    if (backendStatus === 'ready') return <span className="badge badge-accent">Live Backend Ready</span>;
-    if (backendStatus === 'unconfigured') return <span className="badge badge-warn">Provider Key Missing</span>;
-    if (backendStatus === 'checking') return <span className="badge">Checking Backend…</span>;
-    return <span className="badge badge-danger">Backend Offline</span>;
+    if (demoMode) return <span className="tag-pill tag-pill-warn">Demo Mode (Sample Data)</span>;
+    if (backendStatus === 'ready') return <span className="tag-pill tag-pill-ok">Live Backend Ready</span>;
+    if (backendStatus === 'unconfigured') return <span className="tag-pill tag-pill-warn">Provider Key Missing</span>;
+    if (backendStatus === 'checking') return <span className="tag-pill">Checking Backend…</span>;
+    return <span className="tag-pill tag-pill-danger">Backend Offline</span>;
   })();
 
   return (
-    <section className="section band-parchment" style={{ borderTop: 'none', paddingBlock: '40px 84px' }}>
+    <section className="section band" style={{ borderTop: 'none', paddingBlock: '40px 84px' }}>
       <div className="container">
         <div className="workspace-header">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-              <h1 style={{ fontSize: 'clamp(1.7rem, 2.8vw, 2.25rem)', fontWeight: 500, color: 'var(--oxblood)' }}>
+              <h1 style={{ fontSize: 'clamp(2rem, 3.2vw, 2.75rem)', color: 'var(--text-primary)' }}>
                 AI Study Workspace
               </h1>
               {statusBadge}
             </div>
-            <p style={{ fontSize: 13.5, color: 'var(--espresso-muted)' }}>
+            <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>
               Temporary in-memory session · No question, answer, or image history is stored.
             </p>
           </div>
@@ -497,7 +497,7 @@ export function AppWorkspacePage() {
             <div>
               <label htmlFor="ws-question" className="field-label" style={{ marginBottom: 8 }}>
                 <span>Question or Prompt</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--espresso-faint)' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--text-muted)' }}>
                   {question.length.toLocaleString()} / {MAX_QUESTION_CHARS.toLocaleString()}
                 </span>
               </label>
@@ -552,10 +552,10 @@ export function AppWorkspacePage() {
                   className="image-preview-thumb"
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--oxblood)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {attachedImage.name}
                   </div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--espresso-muted)' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--text-secondary)' }}>
                     {attachedImage.payload.mimeType} · {formatBytes(attachedImage.size)} · memory only
                   </div>
                 </div>
@@ -599,17 +599,17 @@ export function AppWorkspacePage() {
           <div className="workspace-panel">
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--oxblood)' }}>Response</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>Response</span>
                 {result && (
-                  <span className="badge badge-accent">
+                  <span className="tag-pill tag-pill-red">
                     {result.provider} · {result.accessMode}
                   </span>
                 )}
                 {result?.detectedType && (
-                  <span className="badge">Detected: {result.detectedType}</span>
+                  <span className="tag-pill">Detected: {result.detectedType}</span>
                 )}
                 {activeDemoSample && (
-                  <span className="badge badge-warn">Sample Demo (Not Live AI)</span>
+                  <span className="tag-pill tag-pill-warn">Sample Demo (Not Live AI)</span>
                 )}
               </div>
 
@@ -678,7 +678,7 @@ export function AppWorkspacePage() {
                       gap: '8px 18px',
                       fontFamily: 'var(--font-mono)',
                       fontSize: 11.5,
-                      color: 'var(--espresso-faint)',
+                      color: 'var(--text-muted)',
                     }}
                   >
                     <span>Model: {result.model}</span>

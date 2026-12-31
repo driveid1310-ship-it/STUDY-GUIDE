@@ -3,8 +3,8 @@ import { usePageMeta } from '../lib/router';
 
 export function ContactPage() {
   usePageMeta(
-    'Contact & Feedback — Study Guide',
-    'Report bugs, request features, or reach the Study Guide repository maintainers.'
+    'Contact & Feedback — STUDY GUIDE',
+    'Report bugs, request features, or reach the STUDY GUIDE repository maintainers.'
   );
 
   const [name, setName] = useState('');
@@ -42,22 +42,22 @@ export function ContactPage() {
     <>
       <section className="page-hero">
         <div className="container">
-          <span className="kicker">Contact &amp; Feedback</span>
-          <h1>Found a bug or have an idea?</h1>
+          <span className="micro-label micro-label-red">01 — Contact</span>
+          <h1>Found a Bug or Have an Idea?</h1>
           <p>
             Study Guide is developed in the open on GitHub. Because this site does not run a
-            contact-form database, submitting below formats your note so you can copy it or open a
-            GitHub issue directly.
+            contact-form database, submitting below formats your note to copy or paste directly into
+            a GitHub issue.
           </p>
         </div>
       </section>
 
-      <section className="section band-blush">
+      <section className="section band-charcoal">
         <div className="container-narrow">
           <div className="workspace-panel">
             <form className="form-stack" onSubmit={handleSubmit} noValidate>
               <div>
-                <label htmlFor="contact-name" className="field-label" style={{ marginBottom: 6 }}>
+                <label htmlFor="contact-name" className="field-label" style={{ marginBottom: 8 }}>
                   Name (optional)
                 </label>
                 <input
@@ -72,7 +72,7 @@ export function ContactPage() {
               </div>
 
               <div>
-                <label htmlFor="contact-topic" className="field-label" style={{ marginBottom: 6 }}>
+                <label htmlFor="contact-topic" className="field-label" style={{ marginBottom: 8 }}>
                   Topic
                 </label>
                 <select
@@ -89,7 +89,7 @@ export function ContactPage() {
               </div>
 
               <div>
-                <label htmlFor="contact-message" className="field-label" style={{ marginBottom: 6 }}>
+                <label htmlFor="contact-message" className="field-label" style={{ marginBottom: 8 }}>
                   Message
                 </label>
                 <textarea
@@ -110,7 +110,7 @@ export function ContactPage() {
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                 <button type="submit" className="btn btn-primary">
-                  Prepare Feedback Summary
+                  Prepare Summary
                 </button>
                 <a
                   href="https://github.com/driveid1310-ship-it/STUDY-GUIDE/issues/new"
@@ -129,7 +129,7 @@ export function ContactPage() {
                 <div className="demo-prompt-box">{formattedBody}</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                   <button type="button" className="btn btn-secondary btn-sm" onClick={handleCopy}>
-                    {copied ? 'Copied to clipboard' : 'Copy Summary'}
+                    {copied ? 'Copied' : 'Copy Summary'}
                   </button>
                   <a
                     href="https://github.com/driveid1310-ship-it/STUDY-GUIDE/issues/new"

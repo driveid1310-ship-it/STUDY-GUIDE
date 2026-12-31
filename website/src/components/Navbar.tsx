@@ -32,9 +32,9 @@ export function Navbar() {
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
-      <div className="container nav-inner">
+      <div className="nav-inner">
         <Link to="/" className="brand-link" aria-label="STUDY GUIDE Home">
-          <BrandMark size={28} variant="oxblood" />
+          <BrandMark size={26} />
           <span>Study Guide</span>
         </Link>
 
@@ -47,8 +47,8 @@ export function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <Link to="/app" className="btn btn-primary btn-sm">
-            Open Workspace
+          <Link to="/app" className="nav-cta-flush">
+            Open App
           </Link>
           <button
             type="button"
@@ -84,7 +84,7 @@ export function Navbar() {
             {item.label}
           </Link>
         ))}
-        <Link to="/app" className="btn btn-primary" style={{ marginTop: 16 }}>
+        <Link to="/app" className="btn btn-primary" style={{ marginTop: 28 }}>
           Open AI Workspace
         </Link>
       </div>

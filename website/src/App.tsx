@@ -45,11 +45,11 @@ function AppRoutes() {
   }
 
   return (
-    <>
+    <div className="page-shell">
       <Navbar />
       <main id="main-content">{page}</main>
       <Footer />
-    </>
+    </div>
   );
 }
 

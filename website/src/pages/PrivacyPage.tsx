@@ -2,39 +2,38 @@ import { usePageMeta } from '../lib/router';
 
 export function PrivacyPage() {
   usePageMeta(
-    'Privacy & Data Handling — Study Guide',
-    'Transparent breakdown of Study Guide zero-history architecture, storage allowlist, temporary image processing, BYOK trade-offs, and third-party provider retention.'
+    'Privacy & Data Handling — STUDY GUIDE',
+    'Transparent breakdown of STUDY GUIDE zero-history architecture, storage allowlist, temporary image processing, BYOK trade-offs, and third-party provider retention.'
   );
 
   return (
     <>
       <section className="page-hero">
         <div className="container">
-          <span className="kicker">Privacy &amp; Data Handling</span>
-          <h1>No question history. No answer logs. Clear disclosures.</h1>
+          <span className="micro-label micro-label-red">01 — Privacy</span>
+          <h1>No History. No Content Logs. Clear Disclosures.</h1>
           <p>
-            Study Guide is engineered to minimize data retention in both the browser and the
-            backend — and to speak plainly about third-party AI provider policies.
+            Engineered to minimize retention in both browser and backend — and to state
+            third-party AI provider terms plainly.
           </p>
         </div>
       </section>
 
-      <section className="section band-ivory">
+      <section className="section band-charcoal">
         <div className="container">
           <div className="ruled-grid-2">
             <div className="ruled-cell">
-              <span className="ruled-cell-index">01 / BROWSER</span>
-              <h3>Zero Question or Answer History</h3>
+              <span className="micro-index">01 / BROWSER</span>
+              <h3>Zero Question History</h3>
               <p>
-                Neither the web workspace (<code>/app</code>) nor the Chrome extension writes
-                questions, answers, or uploaded images to <code>localStorage</code>,{' '}
-                <code>sessionStorage</code>, or <code>IndexedDB</code>. Everything lives in active
-                memory only and is cleared on reset or close.
+                Neither <code>/app</code> nor the Chrome extension writes questions, answers, or
+                uploaded images to <code>localStorage</code>, <code>sessionStorage</code>, or{' '}
+                <code>IndexedDB</code>. Everything stays in memory only.
               </p>
             </div>
             <div className="ruled-cell">
-              <span className="ruled-cell-index">02 / EXTENSION ALLOWLIST</span>
-              <h3>Only 6 Keys Permitted in Chrome Storage</h3>
+              <span className="micro-index">02 / ALLOWLIST</span>
+              <h3>6-Key Extension Storage</h3>
               <p>
                 <code>STORAGE_ALLOWLIST</code> strictly strips every key outside:{' '}
                 <code>mode</code>, <code>backendUrl</code>, <code>provider</code>,{' '}
@@ -42,22 +41,20 @@ export function PrivacyPage() {
               </p>
             </div>
             <div className="ruled-cell">
-              <span className="ruled-cell-index">03 / IMAGES</span>
-              <h3>Temporary In-Memory Image Handling</h3>
+              <span className="micro-index">03 / IMAGES</span>
+              <h3>Temporary Memory Handling</h3>
               <p>
-                Uploaded study diagrams are read directly in memory, encoded for the active request,
-                and previewed via temporary object URLs that are revoked immediately when replaced,
-                cleared, or unmounted.
+                Uploaded diagrams are read in memory for the active request and previewed via object
+                URLs revoked immediately on replace, clear, or unmount.
               </p>
             </div>
             <div className="ruled-cell">
-              <span className="ruled-cell-index">04 / BACKEND LOGGING</span>
-              <h3>Content-Redacted Structured Logs</h3>
+              <span className="micro-index">04 / LOGGING</span>
+              <h3>Redacted Server Logs</h3>
               <p>
-                The server logger explicitly redacts keys like <code>question</code>,{' '}
-                <code>answer</code>, <code>prompt</code>, <code>image</code>, <code>body</code>, and
-                API key headers. Only non-content metadata (latency, token counts, mode, hashed
-                client key) is recorded.
+                The logger redacts keys like <code>question</code>, <code>answer</code>,{' '}
+                <code>prompt</code>, <code>image</code>, <code>body</code>, and API key headers.
+                Only anonymous metadata is logged.
               </p>
             </div>
           </div>
@@ -73,11 +70,10 @@ export function PrivacyPage() {
 
           <div className="callout" style={{ marginTop: 16 }}>
             <strong>Bring Your Own Key (BYOK) trade-off:</strong> In the <code>/app</code> web
-            workspace, any personal API key you enter is kept strictly in tab memory and sent via
-            the <code>X-Provider-Api-Key</code> header for your request only — it is never written
-            to browser storage or logged by the backend. In the Chrome extension, optional BYOK keys
-            are stored locally in your browser&apos;s <code>chrome.storage.local</code> so they
-            persist across sessions; use a scoped key and clear it anytime in Settings.
+            workspace, any personal API key you enter stays strictly in tab memory and is forwarded
+            via <code>X-Provider-Api-Key</code> — never written to storage or logged. In the Chrome
+            extension, optional BYOK keys persist locally inside <code>chrome.storage.local</code>;
+            use a scoped key and clear it anytime in Settings.
           </div>
         </div>
       </section>

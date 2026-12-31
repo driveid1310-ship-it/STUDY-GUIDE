@@ -4,6 +4,7 @@ import type { AppConfig } from './config.js';
 import { OcryxDatabase } from './db.js';
 import { createOptionalAuth } from './middleware/auth.js';
 import { createCorsMiddleware } from './middleware/cors.js';
+import { createCsrfOriginGuard } from './middleware/csrf.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { UsageLimiter } from './middleware/rateLimit.js';
 import { type ProviderRegistry, createProviderRegistry } from './providers/index.js';
@@ -57,6 +58,8 @@ export function createApp(options: CreateAppOptions) {
 
   // Attach authenticated user context if a valid session cookie or Bearer token is present
   app.use('/api', createOptionalAuth(db));
+  // Defense-in-depth CSRF Origin/Referer verification on cookie-authenticated mutations
+  app.use('/api', createCsrfOriginGuard(config.corsOrigins, config.nodeEnv));
 
   app.use('/api', createHealthRouter(config, registry));
   app.use('/api', createAuthRouter(config, db, options.googleVerifier));

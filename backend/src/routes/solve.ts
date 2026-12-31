@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { AppConfig } from '../config.js';
-import { decryptSecret } from '../crypto.js';
+import { decryptSecretWithFallback } from '../crypto.js';
 import type { OcryxDatabase } from '../db.js';
 import { logger } from '../logger.js';
 import type { AuthenticatedRequest } from '../middleware/auth.js';
@@ -79,7 +79,12 @@ export function createSolveRouter(
         const stored = db.getUserApiKey(authReq.user.id, providerId);
         if (stored) {
           try {
-            accountStoredKey = decryptSecret(stored.encrypted, config.encryptionMasterKey);
+            const decrypted = decryptSecretWithFallback(
+              stored.encrypted,
+              config.encryptionMasterKey,
+              config.previousEncryptionKeys
+            );
+            accountStoredKey = decrypted.plaintext;
           } catch {
             res.status(500).json({
               error: {

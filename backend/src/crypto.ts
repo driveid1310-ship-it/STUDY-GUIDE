@@ -58,6 +58,29 @@ export function decryptSecret(payload: EncryptedPayload, masterKey: Buffer): str
 }
 
 /**
+ * Supports zero-downtime ENCRYPTION_MASTER_KEY rotation: tries the active primary key first,
+ * then falls back through any configured ENCRYPTION_PREVIOUS_KEYS.
+ */
+export function decryptSecretWithFallback(
+  payload: EncryptedPayload,
+  primaryKey: Buffer,
+  previousKeys: Buffer[] = []
+): { plaintext: string; usedPreviousKey: boolean } {
+  try {
+    return { plaintext: decryptSecret(payload, primaryKey), usedPreviousKey: false };
+  } catch (err) {
+    for (const prevKey of previousKeys) {
+      try {
+        return { plaintext: decryptSecret(payload, prevKey), usedPreviousKey: true };
+      } catch {
+        // try next previous key
+      }
+    }
+    throw err;
+  }
+}
+
+/**
  * Returns a non-reversible masked suffix hint (e.g. "••••a1b2") safe for UI display.
  */
 export function maskApiKey(key: string): string {

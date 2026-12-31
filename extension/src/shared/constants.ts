@@ -1,6 +1,7 @@
 import type { ProviderId, StudyMode } from './types';
 
 export const DEFAULT_BACKEND_URL = 'http://localhost:8787';
+export const DEFAULT_WEB_APP_URL = 'http://localhost:5173';
 
 export const MAX_QUESTION_CHARS = 12000;
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
@@ -47,8 +48,10 @@ export const PROVIDERS: Array<{ id: ProviderId; label: string }> = [
 export const STORAGE_ALLOWLIST = new Set<string>([
   'mode',
   'backendUrl',
+  'webAppUrl',
   'provider',
   'byokKey',
+  'authToken',
   'enabled',
   'clientId',
 ]);

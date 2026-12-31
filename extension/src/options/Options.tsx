@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
-import { checkBackendHealth } from '../shared/api';
-import { MODES, PROVIDERS } from '../shared/constants';
+import {
+  type ExtensionAuthUser,
+  type ExtensionSettingsResponse,
+  checkBackendHealth,
+  fetchExtensionAuthMe,
+  fetchExtensionSyncedSettings,
+  logoutExtensionSession,
+} from '../shared/api';
+import { DEFAULT_WEB_APP_URL, MODES, PROVIDERS } from '../shared/constants';
 import { clearStoredByokKey, loadPreferences, savePreferences } from '../shared/storage';
 import type {
   HealthResponse,
@@ -15,11 +22,34 @@ export function Options() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
+  const [authUser, setAuthUser] = useState<ExtensionAuthUser | null>(null);
+  const [syncedSettings, setSyncedSettings] = useState<ExtensionSettingsResponse | null>(null);
+
+  const syncAccount = async (backendUrl: string, authToken?: string) => {
+    try {
+      const me = await fetchExtensionAuthMe(backendUrl, authToken);
+      if (me.authenticated && me.user) {
+        setAuthUser(me.user);
+        const s = await fetchExtensionSyncedSettings(backendUrl, authToken);
+        setSyncedSettings(s);
+        if (s) {
+          setPrefs((prev) => (prev ? { ...prev, provider: s.defaultProvider } : prev));
+        }
+      } else {
+        setAuthUser(null);
+        setSyncedSettings(null);
+      }
+    } catch {
+      setAuthUser(null);
+      setSyncedSettings(null);
+    }
+  };
 
   useEffect(() => {
     loadPreferences().then((loaded) => {
       setPrefs(loaded);
       testConnection(loaded.backendUrl);
+      void syncAccount(loaded.backendUrl, loaded.authToken);
     });
   }, []);
 
@@ -158,31 +188,84 @@ export function Options() {
       </section>
 
       <section className="sg-card">
-        <h2>Optional Bring Your Own Key (BYOK)</h2>
+        <h2>OCRYX Account &amp; Encrypted API Keys</h2>
         <div className="sg-warn-box">
-          By default, OCRYX uses your backend server&apos;s API keys (owner-funded mode). Only
-          enter a personal key if your backend has <code>ALLOW_BYOK=true</code> and you trust the
-          backend URL above. Your key is stored locally in <code>chrome.storage.local</code> and
-          forwarded only via the <code>X-Provider-Api-Key</code> request header. It is never logged
-          or stored by the OCRYX backend.
+          For security, OCRYX stores AI provider API keys encrypted with{' '}
+          <strong>AES-256-GCM on the backend</strong> — never inside Chrome extension storage.
+          Sign in with Google on the OCRYX web app to manage Gemini, OpenAI, and Claude keys and
+          sync your default provider across devices.
         </div>
+
         <div className="sg-field">
-          <label htmlFor="byok-key">Personal Provider API Key (Optional)</label>
-          <div className="sg-row">
-            <input
-              id="byok-key"
-              type="password"
-              className="sg-input"
-              style={{ flex: 1, minWidth: 260 }}
-              value={prefs.byokKey}
-              onChange={(e) => setPrefs({ ...prefs, byokKey: e.target.value })}
-              placeholder="Leave blank to use server-configured keys"
-              autoComplete="off"
-            />
-            <button type="button" className="sg-btn-secondary" onClick={handleClearByok}>
-              Clear Key
-            </button>
+          <label htmlFor="web-app-url">OCRYX Web App URL</label>
+          <input
+            id="web-app-url"
+            type="url"
+            className="sg-input"
+            value={prefs.webAppUrl ?? DEFAULT_WEB_APP_URL}
+            onChange={(e) => setPrefs({ ...prefs, webAppUrl: e.target.value })}
+            placeholder="http://localhost:5173"
+          />
+        </div>
+
+        {authUser ? (
+          <div className="sg-status-ok">
+            Signed in as <strong>{authUser.name}</strong> ({authUser.email}) · Synced default:{' '}
+            <strong>{syncedSettings?.defaultProvider ?? authUser.defaultProvider}</strong>
+            {syncedSettings && (
+              <div className="sg-note" style={{ marginTop: 6 }}>
+                Connected providers:{' '}
+                {syncedSettings.providers
+                  .filter((p) => p.connected)
+                  .map((p) => `${p.label} (${p.keyHint ?? 'saved'})`)
+                  .join(', ') || 'None yet — add keys in API Settings'}
+              </div>
+            )}
           </div>
+        ) : (
+          <div className="sg-note">Not signed in to an OCRYX account yet.</div>
+        )}
+
+        <div className="sg-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="sg-btn-primary"
+            onClick={() => {
+              const target = `${(prefs.webAppUrl ?? DEFAULT_WEB_APP_URL).replace(/\/+$/, '')}/settings`;
+              window.open(target, '_blank', 'noopener,noreferrer');
+            }}
+          >
+            {authUser ? 'Manage Encrypted API Keys ↗' : 'Sign In with Google ↗'}
+          </button>
+          <button
+            type="button"
+            className="sg-btn-secondary"
+            onClick={() => void syncAccount(prefs.backendUrl, prefs.authToken)}
+          >
+            Refresh Sync
+          </button>
+          {(authUser || prefs.authToken) && (
+            <button
+              type="button"
+              className="sg-btn-secondary"
+              onClick={async () => {
+                await logoutExtensionSession(prefs.backendUrl, prefs.authToken);
+                const updated = await savePreferences({ authToken: '' });
+                setPrefs(updated);
+                setAuthUser(null);
+                setSyncedSettings(null);
+                setSavedMsg('Signed out from OCRYX.');
+                setTimeout(() => setSavedMsg(null), 2500);
+              }}
+            >
+              Sign Out
+            </button>
+          )}
+          {prefs.byokKey && (
+            <button type="button" className="sg-btn-secondary" onClick={handleClearByok}>
+              Clear Legacy Local Key
+            </button>
+          )}
         </div>
       </section>
 

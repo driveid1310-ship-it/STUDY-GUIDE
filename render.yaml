@@ -1,21 +1,29 @@
 # Render Blueprint for OCRYX Backend API (do NOT deploy without authorization)
+# IMPORTANT: Persistent disks on Render require the `starter` plan or higher.
+# Do NOT use /tmp for DATABASE_PATH in production — /tmp is wiped on restart/redeploy.
 services:
   - type: web
     name: ocryx-api
     runtime: node
-    plan: free
+    plan: starter
     region: oregon
     buildCommand: npm ci && npm run build --workspace=backend
     startCommand: npm run start --workspace=backend
     healthCheckPath: /api/health
+    disk:
+      name: ocryx-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: "8787"
       - key: DATABASE_PATH
-        value: /tmp/ocryx.sqlite
+        value: /var/data/ocryx.sqlite
       - key: ENCRYPTION_MASTER_KEY
+        sync: false
+      - key: ENCRYPTION_PREVIOUS_KEYS
         sync: false
       - key: SESSION_TTL_DAYS
         value: "14"

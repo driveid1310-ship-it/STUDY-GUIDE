@@ -52,6 +52,7 @@ export const STORAGE_ALLOWLIST = new Set<string>([
   'provider',
   'byokKey',
   'authToken',
+  'savedAccounts',
   'enabled',
   'clientId',
 ]);

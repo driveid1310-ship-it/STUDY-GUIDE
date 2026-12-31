@@ -31,6 +31,15 @@ export interface SessionState {
  * Strictly preference-only settings persisted in chrome.storage.local.
  * NEVER add question, answer, prompt, or image fields here.
  */
+export interface SavedExtensionAccount {
+  id: string;
+  email: string;
+  name: string;
+  defaultProvider: ProviderId;
+  /** Opaque revocable backend session token (NEVER a raw AI API key). */
+  sessionToken: string;
+}
+
 export interface StudyGuidePreferences {
   mode: StudyMode;
   backendUrl: string;
@@ -41,6 +50,8 @@ export interface StudyGuidePreferences {
   byokKey: string;
   /** Opaque revocable backend session token (NEVER a raw AI provider API key). */
   authToken?: string;
+  /** Saved Google accounts on this device (opaque session tokens only, max 5). */
+  savedAccounts?: SavedExtensionAccount[];
   /** Single source of truth for OCRYX ON/OFF state. */
   enabled: boolean;
   /** Anonymous non-content ID used solely for backend rate limiting / quotas. */

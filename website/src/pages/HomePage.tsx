@@ -1,350 +1,537 @@
 import { useState } from 'react';
+import { BrandMark } from '../components/BrandMark';
 import { InteractiveDemo } from '../components/InteractiveDemo';
-import { WorkspaceIllustration } from '../components/WorkspaceIllustration';
 import { MODES, SUBJECT_GROUPS } from '../lib/constants';
 import { Link, usePageMeta } from '../lib/router';
+import type { StudyMode } from '../lib/types';
+import '../styles/home.css';
 
-const MODE_DETAILS: Record<
-  string,
-  { includes: string[]; bestFor: string }
-> = {
-  mcq: {
-    includes: [
-      'Returns option letter and exact answer text only',
-      'Suppresses unnecessary filler paragraphs',
-      'Flags ambiguous questions instead of guessing',
-    ],
-    bestFor: 'Rapid NEET, JEE, and university MCQ revision where speed and clarity matter most.',
+interface PreviewSnippet {
+  id: StudyMode;
+  tabLabel: string;
+  providerLabel: string;
+  prompt: string;
+  answerLabel: string;
+  kind: 'mcq' | 'code' | 'text';
+  answer: string;
+  note?: string;
+}
+
+const HERO_PREVIEWS: PreviewSnippet[] = [
+  {
+    id: 'mcq',
+    tabLabel: 'MCQ',
+    providerLabel: 'Gemini',
+    prompt:
+      'Which organelle is primarily responsible for ATP synthesis in eukaryotic cells?\nA) Golgi apparatus  B) Mitochondria  C) Lysosome  D) Peroxisome',
+    answerLabel: 'MCQ Only output',
+    kind: 'mcq',
+    answer: 'B. Mitochondria',
   },
-  code: {
-    includes: [
-      'Generate, explain, debug, and optimize across 10+ languages',
-      'Safe syntax-highlighted blocks with one-click copy',
-      'Concise time and space complexity takeaways',
-    ],
-    bestFor: 'Debugging race conditions, writing algorithms, SQL queries, and reviewing assignments.',
+  {
+    id: 'code',
+    tabLabel: 'Code',
+    providerLabel: 'Claude',
+    prompt: 'Write an iterative binary search in Python returning index or -1.',
+    answerLabel: 'Code output',
+    kind: 'code',
+    answer: `def binary_search(nums: list[int], target: int) -> int:
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        mid = left + (right - left) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1`,
+    note: 'Time O(log n) · Space O(1)',
   },
-  explanation: {
-    includes: [
-      'Structured given values, governing formulas, and steps',
-      'Worked examples with clear final conclusions',
-      'Accessible academic language without fluff',
-    ],
-    bestFor: 'Building deep conceptual intuition for physics, chemistry, math, and CS theory.',
+  {
+    id: 'explanation',
+    tabLabel: 'Explain',
+    providerLabel: 'OpenAI',
+    prompt: 'Why do hash table lookups average O(1) time?',
+    answerLabel: 'Structured explanation',
+    kind: 'text',
+    answer:
+      'A hash function maps each key directly to a bucket index (hash(key) % capacity) in constant time. With a low load factor, lookup inspects one bucket instead of scanning every element. Heavy collisions degrade lookup to O(n), prevented by resizing and rehashing.',
   },
-  smart: {
-    includes: [
-      'Auto-classifies MCQ, code, math, or concept prompts',
-      'Adapts formatting contract dynamically per input',
-      'Works across both typed text and uploaded diagrams',
-    ],
-    bestFor: 'Mixed study sheets where switching modes manually slows down your flow.',
+  {
+    id: 'smart',
+    tabLabel: 'Smart',
+    providerLabel: 'Auto-route',
+    prompt: 'Which sort guarantees O(n log n) worst-case time? A) Quick B) Merge C) Bubble D) Insertion',
+    answerLabel: 'Detected type: mcq',
+    kind: 'mcq',
+    answer: 'B. Merge Sort',
   },
-};
+];
+
+const WORKFLOW_STEPS = [
+  {
+    num: '01',
+    title: 'Sign in and connect a provider',
+    desc: 'Authenticate with Google and save your Gemini, OpenAI, or Anthropic Claude API key in your encrypted account vault.',
+  },
+  {
+    num: '02',
+    title: 'Choose a mode and submit',
+    desc: 'Paste a question or upload a study diagram in /app, or open the Chrome MV3 assistant with Ctrl+Shift+A.',
+  },
+  {
+    num: '03',
+    title: 'Read, copy, and clear',
+    desc: 'Get structured output that matches your selected mode with zero stored question or image history.',
+  },
+];
+
+const AI_PROVIDERS = [
+  {
+    name: 'Google Gemini',
+    vendor: 'Google AI Studio',
+    desc: 'Connect your Gemini API key to route text and diagram questions directly through Google Gemini models.',
+  },
+  {
+    name: 'OpenAI',
+    vendor: 'OpenAI Platform',
+    desc: 'Use your own OpenAI API key across all four study modes with synchronized default-provider selection.',
+  },
+  {
+    name: 'Anthropic Claude',
+    vendor: 'Anthropic Console',
+    desc: 'Attach your Claude API key for careful step-by-step explanations, code review, and structured answers.',
+  },
+];
+
+const PLATFORM_FEATURES = [
+  {
+    title: 'Web workspace and Chrome MV3 extension',
+    desc: 'Work in the full browser desk at /app or toggle the Shadow-DOM floating assistant on any page with Ctrl+Shift+A.',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="14" />
+        <path d="M8 21h8M12 18v3" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Text and diagram image input',
+    desc: 'Submit typed prompts with Ctrl+Enter or drag and drop PNG, JPEG, WebP, or GIF study images up to 4 MB.',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" />
+        <path d="M3 16l5-5 4 4 3-3 6 6" />
+        <circle cx="8.5" cy="8.5" r="1.5" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Request cancellation and stale rejection',
+    desc: 'Cancel slow requests via AbortController and discard late responses automatically if you submit a new question.',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M15 9l-6 6M9 9l6 6" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Google Docs fallback support',
+    desc: 'When canvas-rendered documents prevent direct selection, OCRYX provides a clean manual copy and paste flow.',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <path d="M6 3h9l4 4v14H6V3z" />
+        <path d="M14 3v5h5M9 13h6M9 17h4" />
+      </svg>
+    ),
+  },
+];
+
+const PRIVACY_POINTS = [
+  {
+    title: 'Encrypted API-key storage',
+    desc: 'Provider keys are encrypted at rest on the backend using AES-256-GCM and are never returned to the browser.',
+  },
+  {
+    title: 'Google account authentication',
+    desc: 'Sign in with Google to isolate API connections and sync your default provider across browser and extension.',
+  },
+  {
+    title: 'Account-specific AI settings',
+    desc: 'Switching Google accounts loads that account’s own connected providers and default selection without mixing keys.',
+  },
+  {
+    title: 'User-controlled provider selection',
+    desc: 'Switch between Gemini, OpenAI, and Claude anytime from /settings without re-entering saved credentials.',
+  },
+];
+
+function ModeIcon({ id }: { id: StudyMode }) {
+  if (id === 'mcq') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" />
+        <path d="M8 12l2.5 2.5L16 9" />
+      </svg>
+    );
+  }
+  if (id === 'code') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" />
+      </svg>
+    );
+  }
+  if (id === 'explanation') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4z" />
+        <path d="M9 9h6M9 13h5" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <path d="M12 3l8 9-8 9-8-9 8-9z" />
+      <circle cx="12" cy="12" r="2" />
+    </svg>
+  );
+}
 
 export function HomePage() {
   usePageMeta(
     'OCRYX — Academic AI Intelligence',
-    'A Blood Red × Obsidian Black academic AI intelligence workspace and Chrome MV3 extension for MCQs, step-by-step concepts, and clean code with zero question history.'
+    'Focused academic workspace and Chrome MV3 extension for MCQs, clean code, and step-by-step explanations with Gemini, OpenAI, and Anthropic Claude.'
   );
 
-  const [activeModeIdx, setActiveModeIdx] = useState(0);
-  const activeMode = MODES[activeModeIdx] ?? MODES[0]!;
-  const detail = MODE_DETAILS[activeMode.id] ?? MODE_DETAILS.mcq!;
-  const progressPct = ((activeModeIdx + 1) / MODES.length) * 100;
+  const [previewIdx, setPreviewIdx] = useState(0);
+  const activePreview = HERO_PREVIEWS[previewIdx] ?? HERO_PREVIEWS[0]!;
 
   return (
-    <>
-      {/* 00 — Opening / Hero */}
-      <section className="hero">
-        <div className="hero-inner">
-          <div className="hero-lockup">
-            <span className="micro-label micro-label-red">
-              Academic Platform · Web + Chrome MV3
-            </span>
-            <h1 className="display-hero">
-              OC<span className="hero-star-sep" aria-hidden="true" />RYX
+    <div className="oc-home">
+      {/* Hero */}
+      <section className="oc-hero" aria-labelledby="oc-hero-heading">
+        <div className="oc-home-inner oc-hero-grid">
+          <div className="oc-hero-copy">
+            <div className="oc-hero-brand">
+              <BrandMark size={24} />
+              <span className="oc-hero-brand-name">OCRYX</span>
+              <span className="oc-hero-brand-divider" aria-hidden="true" />
+              <span className="oc-hero-brand-note">Web workspace &amp; Chrome MV3</span>
+            </div>
+
+            <h1 id="oc-hero-heading" className="oc-hero-title">
+              Focused AI answers for serious study
             </h1>
-            <div className="display-sub">Academic AI Intelligence</div>
-            <p className="hero-lede">
-              Precision answers for multiple-choice questions, step-by-step derivations, and
-              production-grade code. Engineered with four strict response contracts and zero
-              stored question history.
+
+            <p className="oc-hero-lede">
+              Solve multiple-choice questions, write and debug code, and break down complex
+              concepts across four strict response modes—using your own Gemini, OpenAI, or Claude
+              key with zero stored question history.
             </p>
-            <div className="hero-cta-row">
+
+            <div className="oc-hero-actions">
               <Link to="/app" className="btn btn-primary">
                 Launch Workspace
               </Link>
               <Link to="/product" className="btn btn-secondary">
-                Explore Platform
+                Learn about OCRYX
               </Link>
+            </div>
+
+            <div className="oc-hero-facts">
+              <div className="oc-hero-fact">
+                <span className="oc-hero-fact-label">Modes</span>
+                <span className="oc-hero-fact-value">MCQ Only, Code, Explanation, Smart</span>
+              </div>
+              <div className="oc-hero-fact">
+                <span className="oc-hero-fact-label">Extension shortcut</span>
+                <span className="oc-hero-fact-value">Ctrl+Shift+A</span>
+              </div>
+              <div className="oc-hero-fact">
+                <span className="oc-hero-fact-label">History</span>
+                <span className="oc-hero-fact-value">None stored</span>
+              </div>
             </div>
           </div>
 
-          <WorkspaceIllustration />
-        </div>
+          <aside className="oc-preview" aria-label="OCRYX workspace preview">
+            <div className="oc-preview-chrome">
+              <div className="oc-preview-chrome-left">
+                <BrandMark size={16} />
+                <span>/app workspace preview</span>
+              </div>
+              <span className="oc-preview-tag">Sample</span>
+            </div>
 
-        <div className="hero-bottom-rail">
-          <div className="hero-rail-cell">
-            <span className="hero-rail-key">01 / Response Engine</span>
-            <span className="hero-rail-val">MCQ Only · Code · Explanation · Smart</span>
-          </div>
-          <div className="hero-rail-cell">
-            <span className="hero-rail-key">02 / Extension Toggle</span>
-            <span className="hero-rail-val">Single shortcut: Ctrl+Shift+A</span>
-          </div>
-          <div className="hero-rail-cell">
-            <span className="hero-rail-key">03 / Privacy Boundary</span>
-            <span className="hero-rail-val">No question history · no-store API</span>
-          </div>
-        </div>
-      </section>
-
-      {/* 01 — Introduction / Manifesto */}
-      <section className="section band">
-        <div className="container">
-          <div className="section-bar">
-            <span className="micro-label">01 — Introduction</span>
-            <span className="micro-index">NO ANSWER KEYS · AI-ONLY</span>
-          </div>
-          <p className="editorial-statement">
-            Most study tools bury simple answers inside noisy chat feeds and store every question
-            you ask. OCRYX removes the clutter: four disciplined modes, multi-provider AI
-            routing, temporary image handling, and zero persistent history.
-          </p>
-        </div>
-      </section>
-
-      {/* 02 — Four AI Modes (interactive progress split inspired by nueva.tech) */}
-      <section className="section band-charcoal">
-        <div className="container">
-          <div className="section-bar">
-            <span className="micro-label">02 — Four AI Modes</span>
-            <span className="micro-index">
-              0{activeModeIdx + 1} / 0{MODES.length}
-            </span>
-          </div>
-
-          <div className="modes-progress-track" aria-hidden="true">
-            <div className="modes-progress-fill" style={{ width: `${progressPct}%` }} />
-          </div>
-
-          <div className="modes-split">
-            <div className="modes-index-col" role="tablist" aria-label="OCRYX AI modes">
-              {MODES.map((m, idx) => (
+            <div className="oc-preview-tabs" role="tablist" aria-label="Preview study mode">
+              {HERO_PREVIEWS.map((item, idx) => (
                 <button
-                  key={m.id}
+                  key={item.id}
                   type="button"
                   role="tab"
-                  aria-selected={activeModeIdx === idx}
-                  className={`mode-select-row${activeModeIdx === idx ? ' active' : ''}`}
-                  onClick={() => setActiveModeIdx(idx)}
+                  aria-selected={previewIdx === idx}
+                  className="oc-preview-tab"
+                  onClick={() => setPreviewIdx(idx)}
                 >
-                  <span className="mode-select-num">0{idx + 1}</span>
-                  <span className="mode-select-title">{m.label}</span>
+                  {item.tabLabel}
                 </button>
               ))}
             </div>
 
-            <div className="modes-detail-col" role="tabpanel">
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                <span className="tag-pill tag-pill-red">Mode 0{activeModeIdx + 1}</span>
-                <span className="micro-label">{activeMode.outputStyle}</span>
+            <div className="oc-preview-body" role="tabpanel">
+              <div className="oc-preview-label-row">
+                <span>Prompt</span>
+                <span>Text or diagram input</span>
               </div>
+              <div className="oc-preview-prompt">{activePreview.prompt}</div>
 
-              <h2 className="section-title" style={{ fontSize: 'clamp(2rem, 3.4vw, 3rem)' }}>
-                {activeMode.tagline}
-              </h2>
-
-              <p style={{ fontSize: 15.5, lineHeight: 1.62 }}>{activeMode.description}</p>
-
-              <div>
-                <span className="micro-label" style={{ marginBottom: 12 }}>Includes</span>
-                <ul className="triangle-bullet-list">
-                  {detail.includes.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="best-for-bar">
-                <strong style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>
-                  Best For
-                </strong>
-                {detail.bestFor}
-              </div>
-
-              <div>
-                <Link to="/app" className="btn btn-primary btn-sm">
-                  Open {activeMode.shortLabel} in /app
-                </Link>
+              <div className="oc-preview-answer">
+                <div className="oc-preview-answer-head">
+                  <span>{activePreview.answerLabel}</span>
+                  <span>Static sample</span>
+                </div>
+                {activePreview.kind === 'mcq' && (
+                  <div className="oc-preview-answer-mcq">{activePreview.answer}</div>
+                )}
+                {activePreview.kind === 'code' && (
+                  <pre className="oc-preview-answer-code">
+                    <code>{activePreview.answer}</code>
+                  </pre>
+                )}
+                {activePreview.kind === 'text' && (
+                  <p className="oc-preview-answer-text">{activePreview.answer}</p>
+                )}
+                {activePreview.note && (
+                  <span className="oc-preview-answer-head" style={{ color: 'var(--home-ink-muted)' }}>
+                    {activePreview.note}
+                  </span>
+                )}
               </div>
             </div>
+
+            <div className="oc-preview-footer">
+              <span className="oc-preview-provider">
+                <span className="oc-status-dot" aria-hidden="true" />
+                Provider route: {activePreview.providerLabel}
+              </span>
+              <span>no-store response</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      {/* Four Modes */}
+      <section className="oc-band oc-band-surface" aria-labelledby="oc-modes-heading">
+        <div className="oc-home-inner">
+          <div className="oc-section-head-split">
+            <div className="oc-section-head">
+              <span className="oc-kicker">Four response contracts</span>
+              <h2 id="oc-modes-heading" className="oc-h2">
+                Output shaped for the question in front of you
+              </h2>
+              <p className="oc-section-copy">
+                Instead of one generic chat feed, OCRYX attaches a dedicated formatting contract to
+                every request so answers stay concise, readable, and easy to act on.
+              </p>
+            </div>
+            <Link to="/features" className="btn btn-secondary btn-sm">
+              Explore all features
+            </Link>
+          </div>
+
+          <div className="oc-modes-grid">
+            {MODES.map((mode) => (
+              <article key={mode.id} className="oc-mode-card">
+                <div className="oc-mode-icon">
+                  <ModeIcon id={mode.id} />
+                </div>
+                <h3 className="oc-mode-title">{mode.label}</h3>
+                <span className="oc-mode-output">{mode.outputStyle}</span>
+                <p className="oc-mode-desc">{mode.description}</p>
+                <Link to="/app" className="oc-mode-link">
+                  Open {mode.shortLabel}
+                </Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 03 — Product Experience (Featured Bento + Live Specimen Reader) */}
-      <section className="section band">
-        <div className="container">
-          <div className="section-bar">
-            <span className="micro-label">03 — Product Experience</span>
-            <span className="micro-index">WEB /APP + CHROME MV3</span>
-          </div>
-
-          <div className="bento-3" style={{ marginBottom: 40 }}>
-            <div className="bento-cell">
-              <span className="micro-label micro-label-red">Featured Surface</span>
-              <h2 className="section-title" style={{ fontSize: 'clamp(2rem, 3.4vw, 3.1rem)' }}>
-                Live Desk + Floating Extension
-              </h2>
-              <p style={{ fontSize: 14.5 }}>
-                Use the full-width browser workspace at <code>/app</code> or trigger the
-                Shadow-DOM floating assistant on any page with <code>Ctrl+Shift+A</code>. Turning
-                OFF cancels pending requests and clears temporary data immediately.
-              </p>
-              <div style={{ marginTop: 'auto', paddingTop: 10 }}>
-                <Link to="/app" className="btn btn-primary btn-sm">
-                  Open Workspace
-                </Link>
-              </div>
-            </div>
-
-            <div className="bento-cell">
-              <span className="micro-label">Input Capabilities</span>
-              <ul className="triangle-bullet-list">
-                <li>Text input with character counter and <code>Ctrl+Enter</code> submit</li>
-                <li>Drag-and-drop image upload (PNG, JPEG, WebP, GIF · max 4 MB)</li>
-                <li>Instant request abort via <code>AbortController</code></li>
-                <li>Stale-response rejection on rapid resubmission</li>
-                <li>Honest Google Docs canvas detection with copy/paste fallback</li>
-              </ul>
-            </div>
-
-            <div className="bento-cell">
-              <div className="meta-stack">
-                <div className="meta-stack-item">
-                  <span className="meta-stack-key">Shortcut</span>
-                  <span className="meta-stack-val">Ctrl+Shift+A (sole command)</span>
-                </div>
-                <div className="meta-stack-item">
-                  <span className="meta-stack-key">Providers</span>
-                  <span className="meta-stack-val">Gemini · Anthropic · OpenAI</span>
-                </div>
-                <div className="meta-stack-item">
-                  <span className="meta-stack-key">Storage</span>
-                  <span className="meta-stack-val">0 stored questions / images</span>
-                </div>
-              </div>
-            </div>
+      {/* Interactive Specimen */}
+      <section className="oc-band" aria-labelledby="oc-demo-heading">
+        <div className="oc-home-inner">
+          <div className="oc-section-head">
+            <span className="oc-kicker">Interactive preview</span>
+            <h2 id="oc-demo-heading" className="oc-h2">
+              Compare how each mode formats the same study flow
+            </h2>
+            <p className="oc-section-copy">
+              Inspect static sample outputs across MCQ Only, Code, Explanation, and Smart modes
+              before launching the live workspace.
+            </p>
           </div>
 
           <InteractiveDemo />
         </div>
       </section>
 
-      {/* 04 — Intelligent Technology & Disciplines */}
-      <section className="section band-charcoal">
-        <div className="container">
-          <div className="section-bar">
-            <span className="micro-label">04 — Intelligent Technology</span>
-            <span className="micro-index">EXPRESS + ZOD + MULTI-PROVIDER</span>
+      {/* How It Works */}
+      <section className="oc-band oc-band-surface" aria-labelledby="oc-steps-heading">
+        <div className="oc-home-inner">
+          <div className="oc-section-head">
+            <span className="oc-kicker">How it works</span>
+            <h2 id="oc-steps-heading" className="oc-h2">
+              Three steps from question to answer
+            </h2>
+            <p className="oc-section-copy">
+              Your account stores encrypted provider connections and preferences. Your questions
+              and uploaded images are never saved as study history.
+            </p>
           </div>
 
-          <div className="arch-pipeline" style={{ marginBottom: 48 }}>
-            <div className="arch-stage">
-              <span className="micro-index">01</span>
-              <h3>Client Input</h3>
-              <p>Text or diagram image from <code>/app</code> or the Manifest V3 Chrome extension.</p>
-            </div>
-            <div className="arch-stage">
-              <span className="micro-index">02</span>
-              <h3>Validation &amp; Limits</h3>
-              <p>Zod schemas, Helmet, strict CORS, and hashed in-memory rate limits.</p>
-            </div>
-            <div className="arch-stage">
-              <span className="micro-index">03</span>
-              <h3>Mode Router</h3>
-              <p>Attaches strict system prompts for MCQ, Code, Explanation, or Smart mode.</p>
-            </div>
-            <div className="arch-stage">
-              <span className="micro-index">04</span>
-              <h3>Provider Adapter</h3>
-              <p>Dispatches to Gemini, Anthropic, or OpenAI with abort propagation and <code>no-store</code> headers.</p>
-            </div>
-          </div>
-
-          <div className="archive-list">
-            {SUBJECT_GROUPS.map((group, idx) => (
-              <div key={group.category} className="archive-row">
-                <span className="archive-row-num">0{idx + 1}</span>
-                <span className="archive-row-title">{group.category}</span>
-                <span className="archive-row-desc">{group.items.join(' · ')}</span>
-                <span className="tag-pill">AI-Only</span>
+          <div className="oc-steps">
+            {WORKFLOW_STEPS.map((step) => (
+              <div key={step.num} className="oc-step">
+                <span className="oc-step-num">{step.num}</span>
+                <h3 className="oc-step-title">{step.title}</h3>
+                <p className="oc-step-desc">{step.desc}</p>
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div style={{ marginTop: 32 }}>
-            <Link to="/technology" className="btn btn-secondary btn-sm">
-              Inspect Full Architecture →
+      {/* AI Providers */}
+      <section className="oc-band" aria-labelledby="oc-providers-heading">
+        <div className="oc-home-inner">
+          <div className="oc-section-head-split">
+            <div className="oc-section-head">
+              <span className="oc-kicker">Multi-provider routing</span>
+              <h2 id="oc-providers-heading" className="oc-h2">
+                Bring your own key across three AI providers
+              </h2>
+              <p className="oc-section-copy">
+                Connect one or multiple providers in your account settings and choose a default
+                across all four study modes.
+              </p>
+            </div>
+            <Link to="/settings" className="btn btn-secondary btn-sm">
+              Manage API keys
             </Link>
           </div>
-        </div>
-      </section>
 
-      {/* 05 — Privacy & Trust */}
-      <section className="section band">
-        <div className="container">
-          <div className="section-bar">
-            <span className="micro-label">05 — Privacy &amp; Trust</span>
-            <span className="micro-index">ZERO-HISTORY ARCHITECTURE</span>
+          <div className="oc-providers-grid">
+            {AI_PROVIDERS.map((provider) => (
+              <article key={provider.name} className="oc-provider-card">
+                <div className="oc-provider-top">
+                  <h3 className="oc-provider-name">{provider.name}</h3>
+                </div>
+                <span className="oc-provider-vendor">{provider.vendor}</span>
+                <p className="oc-provider-desc">{provider.desc}</p>
+              </article>
+            ))}
           </div>
 
-          <div className="ruled-grid-2">
-            <div className="ruled-cell">
-              <span className="micro-index">P01</span>
-              <h3>No Persistent History</h3>
-              <p>Zero question logs, answer feeds, or saved images in browser storage or backend databases.</p>
-            </div>
-            <div className="ruled-cell">
-              <span className="micro-index">P02</span>
-              <h3>6-Key Storage Allowlist</h3>
-              <p>The Chrome extension permits only <code>mode</code>, <code>backendUrl</code>, <code>provider</code>, <code>byokKey</code>, <code>enabled</code>, and <code>clientId</code>.</p>
-            </div>
-            <div className="ruled-cell">
-              <span className="micro-index">P03</span>
-              <h3>Redacted Logging &amp; no-store</h3>
-              <p>Backend logs strip prompts, images, and API keys; API responses return private <code>no-store</code> headers.</p>
-            </div>
-            <div className="ruled-cell">
-              <span className="micro-index">P04</span>
-              <h3>Honest Provider Disclosure</h3>
-              <p>Queries forwarded to Google Gemini, Anthropic, or OpenAI are governed by each provider&apos;s own API retention terms.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 06 — Closing CTA Finale */}
-      <section className="closing-finale">
-        <div className="container">
-          <span className="micro-label micro-label-red">06 — Begin Session</span>
-          <h2>Ready to Study?</h2>
-          <p className="lead" style={{ maxWidth: 520, margin: '0 auto 32px' }}>
-            Open the live AI workspace at <code>/app</code> or follow the setup guide to load the
-            Manifest V3 extension in Chrome.
+          <p className="oc-provider-note">
+            OCRYX integrates with official provider APIs using your own credentials. It is an
+            independent product and is not affiliated with, endorsed by, or partnered with Google,
+            OpenAI, or Anthropic.
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'center' }}>
+        </div>
+      </section>
+
+      {/* Features & Subjects */}
+      <section className="oc-band oc-band-surface" aria-labelledby="oc-features-heading">
+        <div className="oc-home-inner">
+          <div className="oc-section-head">
+            <span className="oc-kicker">Built for real study sessions</span>
+            <h2 id="oc-features-heading" className="oc-h2">
+              Practical controls across web and extension
+            </h2>
+          </div>
+
+          <div className="oc-features-grid">
+            {PLATFORM_FEATURES.map((feature) => (
+              <article key={feature.title} className="oc-feature-item">
+                <div className="oc-feature-icon">{feature.icon}</div>
+                <div className="oc-feature-content">
+                  <h3 className="oc-feature-title">{feature.title}</h3>
+                  <p className="oc-feature-desc">{feature.desc}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="oc-subjects-grid" aria-label="Supported academic subjects">
+            {SUBJECT_GROUPS.map((group) => (
+              <div key={group.category} className="oc-subject-group">
+                <h3 className="oc-subject-title">{group.category}</h3>
+                <p className="oc-subject-list">{group.items.join(', ')}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Trust & Privacy */}
+      <section className="oc-band" aria-labelledby="oc-privacy-heading">
+        <div className="oc-home-inner oc-privacy-layout">
+          <div className="oc-section-head" style={{ marginBottom: 0 }}>
+            <span className="oc-kicker">Security and privacy</span>
+            <h2 id="oc-privacy-heading" className="oc-h2">
+              Encrypted credentials, zero question history
+            </h2>
+            <p className="oc-section-copy">
+              Your prompts, responses, and temporary diagram images are handled ephemerally. Only
+              account authentication, encrypted provider keys, and provider preferences are saved.
+            </p>
+            <div style={{ paddingTop: 12 }}>
+              <Link to="/privacy" className="btn btn-secondary btn-sm">
+                Read privacy details
+              </Link>
+            </div>
+            <div className="oc-privacy-disclosure">
+              Prompts routed to Google Gemini, OpenAI, or Anthropic Claude are processed under each
+              provider’s own API data-retention policy.
+            </div>
+          </div>
+
+          <div className="oc-privacy-list">
+            {PRIVACY_POINTS.map((item) => (
+              <div key={item.title} className="oc-privacy-cell">
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="oc-final-cta" aria-labelledby="oc-cta-heading">
+        <div className="oc-home-inner oc-final-cta-inner">
+          <div className="oc-final-cta-copy">
+            <h2 id="oc-cta-heading" className="oc-final-cta-title">
+              Ready to study with OCRYX
+            </h2>
+            <p className="oc-section-copy">
+              Open the web workspace to submit your first question, or connect your preferred AI
+              provider in account settings.
+            </p>
+          </div>
+          <div className="oc-final-cta-actions">
             <Link to="/app" className="btn btn-primary">
-              Launch /app Workspace
+              Launch Workspace
             </Link>
-            <Link to="/privacy" className="btn btn-secondary">
-              Review Privacy Policy
+            <Link to="/settings" className="btn btn-secondary">
+              Connect AI Provider
             </Link>
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

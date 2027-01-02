@@ -120,8 +120,10 @@ describe('OCRYX Phase 8 — Active Vercel + Render Production Path', () => {
     }
 
     const renderYaml = fs.readFileSync(path.join(repoRoot, 'render.yaml'), 'utf8');
+    expect(renderYaml).toContain('plan: free');
+    expect(renderYaml).not.toContain('disk:');
+    expect(renderYaml).toContain('key: DATABASE_URL');
     expect(renderYaml).toContain('key: COOKIE_SAME_SITE');
-    expect(renderYaml).toContain('mountPath: /var/data');
     expect(renderYaml).toContain('healthCheckPath: /api/health');
 
     const dockerfile = fs.readFileSync(path.join(repoRoot, 'backend/Dockerfile'), 'utf8');

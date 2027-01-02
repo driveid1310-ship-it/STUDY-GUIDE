@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { AppConfig } from '../config.js';
 import { decryptSecretWithFallback } from '../crypto.js';
-import type { OcryxDatabase } from '../db.js';
+import type { OcryxRepository } from '../db/repository.js';
 import { logger } from '../logger.js';
 import type { AuthenticatedRequest } from '../middleware/auth.js';
 import type { UsageLimiter } from '../middleware/rateLimit.js';
@@ -14,7 +14,7 @@ export function createSolveRouter(
   config: AppConfig,
   registry: ProviderRegistry,
   limiter: UsageLimiter,
-  db?: OcryxDatabase
+  db?: OcryxRepository
 ): Router {
   const router = Router();
   const schema = createSolveRequestSchema(config.maxQuestionChars, config.maxImageBytes);
@@ -76,7 +76,7 @@ export function createSolveRouter(
 
       let accountStoredKey = '';
       if (!headerByokKey && authReq.user && db) {
-        const stored = db.getUserApiKey(authReq.user.id, providerId);
+        const stored = await db.getUserApiKey(authReq.user.id, providerId);
         if (stored) {
           try {
             const decrypted = decryptSecretWithFallback(

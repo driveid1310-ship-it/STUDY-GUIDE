@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { AppConfig } from '../config.js';
 import { generateOpaqueToken, safeEqual } from '../crypto.js';
-import type { OcryxDatabase, UserRecord } from '../db.js';
+import type { OcryxRepository, UserRecord } from '../db/repository.js';
 import { logger } from '../logger.js';
 import {
   type AuthenticatedRequest,
@@ -121,14 +121,14 @@ const accountUserIdSchema = z.object({
   userId: z.string().min(1, 'userId is required.'),
 });
 
-function resolveSavedDeviceAccounts(
+async function resolveSavedDeviceAccounts(
   req: Parameters<typeof extractAccountTokens>[0],
-  db: OcryxDatabase
+  db: OcryxRepository
 ) {
   const tokens = extractAccountTokens(req);
   const byUserId = new Map<string, { token: string; user: UserRecord; expiresAt: string }>();
   for (const tok of tokens) {
-    const sess = db.getSessionWithUser(tok);
+    const sess = await db.getSessionWithUser(tok);
     if (!sess) continue;
     if (!byUserId.has(sess.user.id)) {
       byUserId.set(sess.user.id, { token: tok, user: sess.user, expiresAt: sess.expiresAt });
@@ -137,15 +137,15 @@ function resolveSavedDeviceAccounts(
   return Array.from(byUserId.values());
 }
 
-function appendAccountSession(
+async function appendAccountSession(
   req: Parameters<typeof extractAccountTokens>[0],
   res: ResponseLike,
-  db: OcryxDatabase,
+  db: OcryxRepository,
   config: AppConfig,
   userId: string,
   newToken: string
 ) {
-  const existing = resolveSavedDeviceAccounts(req, db).filter((entry) => entry.user.id !== userId);
+  const existing = (await resolveSavedDeviceAccounts(req, db)).filter((entry) => entry.user.id !== userId);
   const nextTokens = [newToken, ...existing.map((e) => e.token)];
   setSessionCookie(res as Parameters<typeof setSessionCookie>[0], newToken, config);
   setAccountsCookie(res as Parameters<typeof setAccountsCookie>[0], nextTokens, config);
@@ -153,7 +153,7 @@ function appendAccountSession(
 
 export function createAuthRouter(
   config: AppConfig,
-  db: OcryxDatabase,
+  db: OcryxRepository,
   verifier: GoogleTokenVerifier = verifyGoogleIdToken
 ): Router {
   const router = Router();
@@ -281,15 +281,15 @@ export function createAuthRouter(
       }
 
       const identity = await verifier(tokenJson.id_token, config.google.clientId);
-      const { user, isNewUser } = db.upsertGoogleUser({
+      const { user, isNewUser } = await db.upsertGoogleUser({
         ...identity,
         defaultProvider: config.defaultProvider,
       });
-      const session = db.createSession(user.id, config.sessionTtlMs, req.headers['user-agent']);
+      const session = await db.createSession(user.id, config.sessionTtlMs, req.headers['user-agent']);
 
       clearTempOAuthCookie(res, OAUTH_STATE_COOKIE, isProd);
       clearTempOAuthCookie(res, OAUTH_VERIFIER_COOKIE, isProd);
-      appendAccountSession(req, res, db, config, user.id, session.rawToken);
+      await appendAccountSession(req, res, db, config, user.id, session.rawToken);
 
       logger.info('google_login_success', { isNewUser, userId: user.id });
       res.redirect(302, `${config.frontendUrl}/settings?signed_in=1`);
@@ -327,13 +327,13 @@ export function createAuthRouter(
 
     try {
       const identity = await verifier(parsed.data.idToken, config.google.clientId);
-      const { user, isNewUser } = db.upsertGoogleUser({
+      const { user, isNewUser } = await db.upsertGoogleUser({
         ...identity,
         defaultProvider: config.defaultProvider,
       });
-      const session = db.createSession(user.id, config.sessionTtlMs, req.headers['user-agent']);
+      const session = await db.createSession(user.id, config.sessionTtlMs, req.headers['user-agent']);
 
-      appendAccountSession(req, res, db, config, user.id, session.rawToken);
+      await appendAccountSession(req, res, db, config, user.id, session.rawToken);
       logger.info('google_token_login_success', { isNewUser, userId: user.id });
 
       res.status(isNewUser ? 201 : 200).json({
@@ -354,7 +354,7 @@ export function createAuthRouter(
     }
   });
 
-  router.post('/auth/refresh', requireAuth, (req, res) => {
+  router.post('/auth/refresh', requireAuth, async (req, res) => {
     const authReq = req as AuthenticatedRequest;
     const token = authReq.sessionToken ?? extractSessionToken(req);
     if (!token) {
@@ -363,7 +363,7 @@ export function createAuthRouter(
       });
       return;
     }
-    const refreshed = db.refreshSession(token, config.sessionTtlMs);
+    const refreshed = await db.refreshSession(token, config.sessionTtlMs);
     if (!refreshed) {
       clearSessionCookie(res, config);
       res.status(401).json({
@@ -383,9 +383,9 @@ export function createAuthRouter(
    * Lists all currently authenticated Google accounts saved on this device.
    * NEVER returns session tokens or API keys.
    */
-  router.get('/auth/accounts', (req, res) => {
+  router.get('/auth/accounts', async (req, res) => {
     const authReq = req as AuthenticatedRequest;
-    const saved = resolveSavedDeviceAccounts(req, db);
+    const saved = await resolveSavedDeviceAccounts(req, db);
     const activeUserId = authReq.user?.id ?? null;
 
     res.json({
@@ -402,7 +402,7 @@ export function createAuthRouter(
    * Switches the active session to another already-authenticated Google account on this device.
    * Strictly checks that the target userId has a valid session inside this device's HttpOnly cookie.
    */
-  router.post('/auth/switch', (req, res) => {
+  router.post('/auth/switch', async (req, res) => {
     const parsed = accountUserIdSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -411,7 +411,7 @@ export function createAuthRouter(
       return;
     }
 
-    const saved = resolveSavedDeviceAccounts(req, db);
+    const saved = await resolveSavedDeviceAccounts(req, db);
     const target = saved.find((entry) => entry.user.id === parsed.data.userId);
     if (!target) {
       res.status(403).json({
@@ -442,7 +442,7 @@ export function createAuthRouter(
    * Removes a remembered Google account from THIS device (revokes its local session only).
    * NEVER deletes the server-side user account or encrypted API keys.
    */
-  router.post('/auth/accounts/remove', (req, res) => {
+  router.post('/auth/accounts/remove', async (req, res) => {
     const parsed = accountUserIdSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -452,10 +452,10 @@ export function createAuthRouter(
     }
 
     const authReq = req as AuthenticatedRequest;
-    const saved = resolveSavedDeviceAccounts(req, db);
+    const saved = await resolveSavedDeviceAccounts(req, db);
     const target = saved.find((entry) => entry.user.id === parsed.data.userId);
     if (target) {
-      db.deleteSession(target.token);
+      await db.deleteSession(target.token);
     }
 
     const remaining = saved.filter((entry) => entry.user.id !== parsed.data.userId);
@@ -485,12 +485,12 @@ export function createAuthRouter(
     });
   });
 
-  router.post('/auth/logout', (req, res) => {
+  router.post('/auth/logout', async (req, res) => {
     const token = extractSessionToken(req);
     if (token) {
-      db.deleteSession(token);
+      await db.deleteSession(token);
     }
-    const remaining = resolveSavedDeviceAccounts(req, db).filter((e) => e.token !== token);
+    const remaining = (await resolveSavedDeviceAccounts(req, db)).filter((e) => e.token !== token);
     setAccountsCookie(res, remaining.map((e) => e.token), config);
     if (remaining[0]) {
       setSessionCookie(res, remaining[0].token, config);

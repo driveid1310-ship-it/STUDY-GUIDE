@@ -8,13 +8,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../..');
 
 describe('OCRYX Phase 5 — Production Readiness & Deployment Contract', () => {
-  it('render.yaml configures persistent SQLite disk, health check, and non-hardcoded secrets', () => {
+  it('render.yaml configures Free plan with external DATABASE_URL, health check, and non-hardcoded secrets', () => {
     const renderYaml = fs.readFileSync(path.join(repoRoot, 'render.yaml'), 'utf8');
+    expect(renderYaml).toContain('plan: free');
+    expect(renderYaml).not.toContain('mountPath: /var/data');
     expect(renderYaml).toContain('healthCheckPath: /api/health');
-    expect(renderYaml).toContain('mountPath: /var/data');
-    expect(renderYaml).toContain('value: /var/data/ocryx.sqlite');
+    expect(renderYaml).toContain('key: DATABASE_URL');
     expect(renderYaml).toContain('value: production');
     for (const secretKey of [
+      'DATABASE_URL',
       'ENCRYPTION_MASTER_KEY',
       'GOOGLE_CLIENT_ID',
       'GOOGLE_CLIENT_SECRET',

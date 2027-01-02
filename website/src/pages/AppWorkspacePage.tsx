@@ -81,6 +81,7 @@ export function AppWorkspacePage() {
 
   const { user, apiBaseUrl: authApiBaseUrl, setApiBaseUrl: setAuthApiBaseUrl } = useAuth();
   const [syncedProviders, setSyncedProviders] = useState<ProviderSettingsItem[]>([]);
+  const [settingsUnavailable, setSettingsUnavailable] = useState(false);
 
   // Connection & settings state (ephemeral BYOK stays in memory only; prefer /settings encrypted vault)
   const [showSettings, setShowSettings] = useState(false);
@@ -93,17 +94,39 @@ export function AppWorkspacePage() {
   }, [apiBaseUrl, setAuthApiBaseUrl]);
 
   useEffect(() => {
+    let cancelled = false;
+    // Cancel any in-flight request and clear prior account response/error when switching accounts
+    requestIdRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+    setResult(null);
+    setError(null);
+    setDemoSampleLabel(null);
+    setByokKey('');
+
     if (!user || !apiBaseUrl) {
       setSyncedProviders([]);
+      setSettingsUnavailable(false);
       return;
     }
+    setSettingsUnavailable(false);
     fetchUserSettings(apiBaseUrl)
       .then((data) => {
+        if (cancelled) return;
         setSyncedProviders(data.providers);
         setProvider(data.defaultProvider);
+        setSettingsUnavailable(false);
       })
-      .catch(() => {});
-  }, [user, apiBaseUrl]);
+      .catch(() => {
+        if (cancelled) return;
+        setSyncedProviders([]);
+        setSettingsUnavailable(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, user?.settingsVersion, apiBaseUrl]);
 
   // Backend health state
   const [backendStatus, setBackendStatus] = useState<BackendStatus>('checking');
@@ -410,6 +433,68 @@ export function AppWorkspacePage() {
             </button>
           </div>
         </div>
+
+        {/* Active Account & AI Provider Connection Status */}
+        {user && (
+          <div
+            style={{
+              marginBottom: 20,
+              padding: '14px 18px',
+              border: '1px solid var(--border-primary)',
+              background: 'var(--bg-charcoal)',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+            aria-label="Active account AI provider connection status"
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                Active Account · Default: {provider.toUpperCase()}
+              </span>
+              <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-primary)' }}>
+                {user.name} <span style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>({user.email})</span>
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              {PROVIDERS.map((p) => {
+                const sp = syncedProviders.find((item) => item.id === p.id);
+                const state = settingsUnavailable
+                  ? 'unavailable'
+                  : sp?.status === 'invalid'
+                    ? 'invalid'
+                    : sp?.connected
+                      ? 'connected'
+                      : 'missing';
+                const pillClass =
+                  state === 'connected'
+                    ? 'tag-pill tag-pill-ok'
+                    : state === 'invalid'
+                      ? 'tag-pill tag-pill-danger'
+                      : 'tag-pill';
+                const label =
+                  state === 'connected'
+                    ? `${p.label}: Connected${sp?.keyHint ? ` (${sp.keyHint})` : ''}`
+                    : state === 'invalid'
+                      ? `${p.label}: Invalid`
+                      : state === 'unavailable'
+                        ? `${p.label}: Unavailable`
+                        : `${p.label}: Missing`;
+                return (
+                  <span key={p.id} className={pillClass}>
+                    {label}
+                  </span>
+                );
+              })}
+              <Link to="/settings" className="btn btn-secondary btn-sm">
+                Manage
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Honest backend status notice when not ready */}
         {!demoMode && (backendStatus === 'offline' || backendStatus === 'unconfigured') && (

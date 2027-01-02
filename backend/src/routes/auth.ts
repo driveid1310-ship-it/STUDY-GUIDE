@@ -250,7 +250,7 @@ export function createAuthRouter(
     const expectedState = cookies[OAUTH_STATE_COOKIE] ?? '';
     const codeVerifier = cookies[OAUTH_VERIFIER_COOKIE] ?? '';
 
-    if (!code || !state || !expectedState || !safeEqual(state, expectedState)) {
+    if (!code || !state || !expectedState || !codeVerifier || !safeEqual(state, expectedState)) {
       redirectFail('invalid_state');
       return;
     }

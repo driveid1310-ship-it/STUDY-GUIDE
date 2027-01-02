@@ -71,8 +71,8 @@ export class GeminiAdapter implements AIProviderAdapter {
     if (!res.ok) {
       let detail = `Gemini API returned HTTP ${res.status}.`;
       try {
-        const errJson = (await res.json()) as GeminiResponseJson;
-        if (errJson.error?.status) {
+        const errJson = (await res.json()) as GeminiResponseJson | null;
+        if (errJson && typeof errJson === 'object' && typeof errJson.error?.status === 'string') {
           detail = `Gemini API error (${res.status} / ${errJson.error.status}).`;
         }
       } catch {
@@ -82,9 +82,29 @@ export class GeminiAdapter implements AIProviderAdapter {
       throw new ProviderError(this.id, 'PROVIDER_HTTP_ERROR', detail, statusCode);
     }
 
-    const data = await parseProviderJson<GeminiResponseJson>(res, this.id);
-    const text = data.candidates?.[0]?.content?.parts
-      ?.map((p) => p.text ?? '')
+    const data = await parseProviderJson<GeminiResponseJson | null>(res, this.id);
+    if (!data || typeof data !== 'object' || (data.candidates !== undefined && !Array.isArray(data.candidates))) {
+      throw new ProviderError(
+        this.id,
+        'PROVIDER_MALFORMED_RESPONSE',
+        'Received a malformed response payload from gemini.',
+        502
+      );
+    }
+
+    const firstCandidate = data.candidates?.[0];
+    const candidateParts = firstCandidate?.content?.parts;
+    if (candidateParts !== undefined && !Array.isArray(candidateParts)) {
+      throw new ProviderError(
+        this.id,
+        'PROVIDER_MALFORMED_RESPONSE',
+        'Received malformed content parts from gemini.',
+        502
+      );
+    }
+
+    const text = candidateParts
+      ?.map((p) => (typeof p?.text === 'string' ? p.text : ''))
       .join('')
       .trim();
 

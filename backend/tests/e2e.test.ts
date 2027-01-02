@@ -81,9 +81,9 @@ describe('OCRYX — End-to-End HTTP Acceptance (Mocked Upstream Provider)', () =
         };
         const sys = body.systemInstruction?.parts?.[0]?.text ?? '';
         let answer = modeAnswers.mcq;
-        if (sys.includes('coding') || sys.includes('software')) answer = modeAnswers.code;
-        else if (sys.includes('step-by-step') || sys.includes('tutor')) answer = modeAnswers.explanation;
-        else if (sys.includes('Classify') || sys.includes('TYPE:')) answer = modeAnswers.smart;
+        if (sys.includes('CODE mode')) answer = modeAnswers.code;
+        else if (sys.includes('EXPLANATION mode')) answer = modeAnswers.explanation;
+        else if (sys.includes('SMART mode')) answer = modeAnswers.smart;
 
         return new Response(
           JSON.stringify({

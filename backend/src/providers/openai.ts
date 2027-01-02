@@ -66,8 +66,12 @@ export class OpenAIAdapter implements AIProviderAdapter {
     if (!res.ok) {
       let detail = `OpenAI API returned HTTP ${res.status}.`;
       try {
-        const errJson = (await res.json()) as OpenAIResponseJson;
-        if (errJson.error?.code || errJson.error?.type) {
+        const errJson = (await res.json()) as OpenAIResponseJson | null;
+        if (
+          errJson &&
+          typeof errJson === 'object' &&
+          (typeof errJson.error?.code === 'string' || typeof errJson.error?.type === 'string')
+        ) {
           detail = `OpenAI API error (${res.status} / ${errJson.error.code ?? errJson.error.type}).`;
         }
       } catch {
@@ -77,8 +81,27 @@ export class OpenAIAdapter implements AIProviderAdapter {
       throw new ProviderError(this.id, 'PROVIDER_HTTP_ERROR', detail, statusCode);
     }
 
-    const data = await parseProviderJson<OpenAIResponseJson>(res, this.id);
-    const text = data.choices?.[0]?.message?.content?.trim();
+    const data = await parseProviderJson<OpenAIResponseJson | null>(res, this.id);
+    if (!data || typeof data !== 'object' || (data.choices !== undefined && !Array.isArray(data.choices))) {
+      throw new ProviderError(
+        this.id,
+        'PROVIDER_MALFORMED_RESPONSE',
+        'Received a malformed response payload from openai.',
+        502
+      );
+    }
+
+    const rawContent = data.choices?.[0]?.message?.content;
+    if (rawContent !== undefined && rawContent !== null && typeof rawContent !== 'string') {
+      throw new ProviderError(
+        this.id,
+        'PROVIDER_MALFORMED_RESPONSE',
+        'Received malformed message content from openai.',
+        502
+      );
+    }
+
+    const text = rawContent?.trim();
 
     if (!text) {
       throw new ProviderError(

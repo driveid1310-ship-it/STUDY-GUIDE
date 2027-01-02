@@ -83,9 +83,10 @@ npm run build         # Production builds for backend, extension, and website
 - [SECURITY.md](./SECURITY.md) — CSP, XSS prevention, BYOK trade-offs, and production checklist
 - [API.md](./API.md) — Backend endpoints, request/response schemas, and error codes
 - [SETUP.md](./SETUP.md) — Detailed local setup and Chrome extension loading instructions
-- [DEPLOYMENT.md](./DEPLOYMENT.md) — Backend HTTPS, extension packaging, and website deployment
-- [Cloudflare Architecture](./docs/infrastructure/cloudflare-architecture.md) — Target Cloudflare Pages + Workers + D1 architecture (₹0 budget)
-- [Cloudflare Migration Runbook](./docs/infrastructure/cloudflare-migration.md) — Step-by-step migration, D1 setup, and SQLite export/import
+- [DEPLOYMENT.md](./DEPLOYMENT.md) — Active production path (**Vercel + Render**), extension packaging, and Docker setup
+- [Vercel + Render Production Guide](./docs/infrastructure/vercel-render-production.md) — Active architecture, cookie configuration, SQLite persistence, and release blockers
+- [Cloudflare Architecture (Optional Future Path)](./docs/infrastructure/cloudflare-architecture.md) — Preserved Phase 6/7 Cloudflare Pages + Workers + D1 option
+- [Cloudflare Migration Runbook (Optional)](./docs/infrastructure/cloudflare-migration.md) — Optional future migration, D1 setup, and SQLite export/import
 - [Free-Tier Audit](./docs/infrastructure/free-tier-audit.md) — Verified Cloudflare Free limits and ₹0 compliance
-- [Rollback Procedure](./docs/infrastructure/rollback.md) — Safe rollback to legacy Render + Vercel configs
+- [Rollback Procedure](./docs/infrastructure/rollback.md) — Safe rollback reference
 - [CHANGELOG.md](./CHANGELOG.md) — Version history

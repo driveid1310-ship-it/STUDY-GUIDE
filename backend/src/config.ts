@@ -7,6 +7,7 @@ export interface AppConfig {
   port: number;
   nodeEnv: string;
   corsOrigins: string[];
+  cookieSameSite?: 'Lax' | 'None';
   defaultProvider: ProviderId;
   aiRequestTimeoutMs: number;
   aiMaxOutputTokens: number;
@@ -94,6 +95,9 @@ export function loadConfig(): AppConfig {
     .filter(Boolean);
 
   const port = parseIntEnv('PORT', 8787, 1, 65535);
+  const sameSiteRaw = process.env.COOKIE_SAME_SITE?.trim().toLowerCase();
+  const cookieSameSite: 'Lax' | 'None' =
+    sameSiteRaw === 'none' && nodeEnv === 'production' ? 'None' : 'Lax';
   const frontendUrl = (process.env.FRONTEND_URL?.trim() || 'http://localhost:5173').replace(/\/+$/, '');
   const googleRedirectUri =
     process.env.GOOGLE_REDIRECT_URI?.trim() || `http://localhost:${port}/api/auth/google/callback`;
@@ -102,6 +106,7 @@ export function loadConfig(): AppConfig {
     port,
     nodeEnv,
     corsOrigins,
+    cookieSameSite,
     defaultProvider: parseProviderEnv(process.env.DEFAULT_PROVIDER),
     aiRequestTimeoutMs: parseIntEnv('AI_REQUEST_TIMEOUT_MS', 30000, 1000, 120000),
     aiMaxOutputTokens: parseIntEnv('AI_MAX_OUTPUT_TOKENS', 1200, 64, 8192),

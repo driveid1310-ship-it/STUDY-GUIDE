@@ -1,8 +1,8 @@
-# Production Dockerfile for STUDY GUIDE Backend API (Node.js 22 LTS)
+# Production Dockerfile for OCRYX Backend API (Node.js 22 LTS)
 # Build from repository root:
-#   docker build -f backend/Dockerfile -t study-guide-api .
+#   docker build -f backend/Dockerfile -t ocryx-api .
 # Run:
-#   docker run -p 8787:8787 --env-file .env study-guide-api
+#   docker run -p 8787:8787 --env-file .env ocryx-api
 
 FROM node:22-alpine AS builder
 WORKDIR /app

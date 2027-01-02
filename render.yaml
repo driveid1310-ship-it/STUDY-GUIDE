@@ -27,6 +27,9 @@ services:
         sync: false
       - key: SESSION_TTL_DAYS
         value: "14"
+      # Default "Lax" for same-site custom domains; set "None" ONLY over HTTPS for cross-site *.vercel.app <-> *.onrender.com
+      - key: COOKIE_SAME_SITE
+        value: Lax
       - key: FRONTEND_URL
         sync: false
       - key: CORS_ORIGINS

@@ -1,0 +1,53 @@
+# OCRYX Backend API — Cloudflare Workers Free Tier Configuration
+# DO NOT deploy, run migrations, or set secrets without explicit authorization.
+# STRICT BUDGET: ₹0 (Workers Free + D1 Free only — no paid plans or add-ons).
+
+name = "ocryx-api"
+main = "src/worker.ts"
+compatibility_date = "2025-01-01"
+
+# Workers Free does not require nodejs_compat because the Worker entry point uses
+# pure Web Standards (fetch, crypto.subtle, URL, Headers, D1).
+
+# Cloudflare D1 Free database binding
+# Replace REPLACE_WITH_D1_DATABASE_ID after running:
+#   npx wrangler d1 create ocryx-db
+[[d1_databases]]
+binding = "DB"
+database_name = "ocryx-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Free Cron Trigger: prune expired sessions every 6 hours
+[triggers]
+crons = ["0 */6 * * *"]
+
+# Non-secret environment variables ONLY.
+# Set secrets via `npx wrangler secret put <NAME>` (NEVER commit secrets here):
+#   - ENCRYPTION_MASTER_KEY       (REQUIRED: 32-byte key as 64 hex chars or base64)
+#   - ENCRYPTION_PREVIOUS_KEYS    (optional: comma-separated previous keys for rotation)
+#   - GOOGLE_CLIENT_ID
+#   - GOOGLE_CLIENT_SECRET
+#   - GEMINI_API_KEY              (optional server-funded fallback)
+#   - OPENAI_API_KEY              (optional server-funded fallback)
+#   - ANTHROPIC_API_KEY           (optional server-funded fallback)
+[vars]
+NODE_ENV = "production"
+DEFAULT_PROVIDER = "gemini"
+ALLOW_BYOK = "true"
+SESSION_TTL_DAYS = "14"
+COOKIE_SAME_SITE = "Lax"
+GEMINI_MODEL = "gemini-2.5-flash"
+OPENAI_MODEL = "gpt-4o-mini"
+ANTHROPIC_MODEL = "claude-sonnet-4-6"
+AI_REQUEST_TIMEOUT_MS = "30000"
+AI_MAX_OUTPUT_TOKENS = "1200"
+RATE_LIMIT_WINDOW_MS = "60000"
+RATE_LIMIT_MAX_REQUESTS = "20"
+DAILY_REQUEST_QUOTA = "200"
+MAX_QUESTION_CHARS = "12000"
+MAX_IMAGE_BYTES = "4194304"
+# Configure real origins before production deployment:
+# FRONTEND_URL = "https://ocryx.pages.dev"
+# CORS_ORIGINS = "https://ocryx.pages.dev"
+# GOOGLE_REDIRECT_URI = "https://ocryx-api.<your-subdomain>.workers.dev/api/auth/google/callback"

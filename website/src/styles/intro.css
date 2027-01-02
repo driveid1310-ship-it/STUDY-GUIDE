@@ -1,4 +1,4 @@
-/* Cinematic Skull-O Intro — restrained, GPU-composited pure CSS sequence. */
+/* Cinematic Skull-O Intro — GSAP-driven GPU-composited brand reveal. */
 
 .ocryx-intro {
   position: fixed;
@@ -10,117 +10,164 @@
   justify-content: center;
   background: #090909;
   overflow: hidden;
-  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 550ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ocryx-intro.is-exiting {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
 }
 
 .ocryx-intro-backdrop {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    circle at 50% 46%,
-    rgba(120, 0, 20, 0.22) 0%,
-    rgba(66, 18, 27, 0.08) 28%,
-    rgba(9, 9, 9, 0) 62%
-  );
+  background:
+    radial-gradient(
+      ellipse 62% 54% at 50% 48%,
+      rgba(120, 0, 20, 0.28) 0%,
+      rgba(66, 18, 27, 0.14) 36%,
+      rgba(9, 9, 9, 0) 72%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(176, 0, 32, 0.08) 0%,
+      rgba(9, 9, 9, 0) 48%
+    );
   opacity: 0;
-  animation: ocryx-ambient 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+  will-change: transform, opacity;
   pointer-events: none;
+}
+
+.ocryx-intro-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 78% 72% at 50% 50%,
+    rgba(9, 9, 9, 0) 34%,
+    rgba(9, 9, 9, 0.88) 100%
+  );
+  pointer-events: none;
+  will-change: opacity;
 }
 
 .ocryx-intro-stage {
   position: relative;
   z-index: 2;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 24px;
+  justify-content: center;
+  gap: clamp(20px, 3vw, 38px);
   padding: 24px;
+  max-width: min(92vw, 760px);
+  will-change: transform, opacity;
+}
+
+.ocryx-intro-emblem-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pre-rendered radial glow layer pulsed via transform/opacity — zero animated blur. */
+.ocryx-intro-aura {
+  position: absolute;
+  inset: -38%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 54%,
+    rgba(215, 38, 61, 0.34) 0%,
+    rgba(176, 0, 32, 0.18) 28%,
+    rgba(120, 0, 20, 0.06) 52%,
+    rgba(9, 9, 9, 0) 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .ocryx-intro-emblem {
-  width: min(240px, 56vw);
-  height: min(240px, 56vw);
+  position: relative;
+  z-index: 1;
+  width: clamp(148px, 16vw, 196px);
+  height: clamp(148px, 16vw, 196px);
   display: block;
-  transform: scale(0.94);
-  animation: ocryx-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+  overflow: visible;
+  will-change: transform;
 }
 
-.ocryx-intro-trace {
-  stroke-dasharray: 640;
-  stroke-dashoffset: 640;
-  opacity: 0;
-  animation: ocryx-trace-ring 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
-}
-
-.ocryx-intro-ring {
-  opacity: 0;
-  animation: ocryx-fade-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
-}
-
-.ocryx-intro-face {
-  opacity: 0;
-  transform-origin: 100px 105px;
-  transform: scale(0.96);
-  animation: ocryx-skull-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.02s forwards;
-}
-
-.ocryx-intro-eyes {
-  opacity: 0;
-  animation: ocryx-eyes-ignite 0.72s cubic-bezier(0.22, 1, 0.36, 1) 1.5s forwards;
+.ocryx-intro-trace,
+.ocryx-intro-rim,
+.ocryx-intro-ring,
+.ocryx-intro-crown,
+.ocryx-intro-face,
+.ocryx-intro-eyes,
+.ocryx-intro-eye-cores {
+  will-change: transform, opacity;
 }
 
 .ocryx-intro-wordmark {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
   opacity: 0;
-  transform: translateY(8px);
-  animation: ocryx-wordmark-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.92s forwards;
 }
 
 .ocryx-intro-title {
+  display: flex;
+  align-items: baseline;
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 5.2vw, 3.25rem);
+  font-size: clamp(2.85rem, 6.2vw, 4.75rem);
   font-weight: 800;
-  letter-spacing: 0.26em;
-  padding-left: 0.26em;
-  line-height: 1;
+  letter-spacing: 0.2em;
+  line-height: 0.94;
   color: #f2eeee;
   margin: 0;
 }
 
+.ocryx-intro-letter {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.ocryx-intro-rule {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(215, 38, 61, 0.85) 0%,
+    rgba(176, 0, 32, 0.45) 55%,
+    rgba(120, 0, 20, 0) 100%
+  );
+  will-change: transform, opacity;
+}
+
 .ocryx-intro-sub {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
+  font-size: clamp(10px, 1vw, 11.5px);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #a6a0a0;
+  color: #b4adad;
+  will-change: transform, opacity;
 }
 
 .ocryx-intro-skip {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 10000;
   padding: 9px 16px;
-  background: rgba(21, 21, 21, 0.9);
+  background: rgba(21, 21, 21, 0.88);
   border: 1px solid #30272a;
   color: #f2eeee;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .ocryx-intro-skip:hover {
@@ -133,81 +180,49 @@
   outline-offset: 2px;
 }
 
-@keyframes ocryx-trace-ring {
-  0% {
-    stroke-dashoffset: 640;
-    opacity: 0;
+@media (max-width: 640px) {
+  .ocryx-intro-stage {
+    flex-direction: column;
+    gap: 24px;
+    padding: 20px;
   }
-  18% {
-    opacity: 0.95;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0.2;
-  }
-}
 
-@keyframes ocryx-fade-in {
-  from {
-    opacity: 0;
+  .ocryx-intro-emblem {
+    width: min(176px, 50vw);
+    height: min(176px, 50vw);
   }
-  to {
-    opacity: 1;
-  }
-}
 
-@keyframes ocryx-skull-reveal {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
+  .ocryx-intro-wordmark {
+    align-items: center;
+    text-align: center;
+    gap: 10px;
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
 
-@keyframes ocryx-eyes-ignite {
-  0% {
-    opacity: 0;
-    filter: brightness(0.8);
+  .ocryx-intro-title {
+    font-size: clamp(2.15rem, 10.5vw, 2.9rem);
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
   }
-  65% {
-    opacity: 1;
-    filter: brightness(1.35);
-  }
-  100% {
-    opacity: 1;
-    filter: brightness(1.1);
-  }
-}
 
-@keyframes ocryx-settle {
-  0% {
-    transform: scale(0.94);
+  .ocryx-intro-rule {
+    width: 112px;
+    background: linear-gradient(
+      90deg,
+      rgba(120, 0, 20, 0) 0%,
+      rgba(215, 38, 61, 0.82) 50%,
+      rgba(120, 0, 20, 0) 100%
+    );
   }
-  100% {
-    transform: scale(1);
-  }
-}
 
-@keyframes ocryx-ambient {
-  from {
-    opacity: 0;
+  .ocryx-intro-sub {
+    font-size: 10px;
+    letter-spacing: 0.18em;
   }
-  to {
-    opacity: 1;
-  }
-}
 
-@keyframes ocryx-wordmark-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .ocryx-intro-skip {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    padding: 8px 14px;
   }
 }
 

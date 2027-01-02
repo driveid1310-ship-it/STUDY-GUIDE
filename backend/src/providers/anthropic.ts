@@ -63,8 +63,8 @@ export class AnthropicAdapter implements AIProviderAdapter {
     if (!res.ok) {
       let detail = `Anthropic API returned HTTP ${res.status}.`;
       try {
-        const errJson = (await res.json()) as AnthropicResponseJson;
-        if (errJson.error?.type) {
+        const errJson = (await res.json()) as AnthropicResponseJson | null;
+        if (errJson && typeof errJson === 'object' && typeof errJson.error?.type === 'string') {
           detail = `Anthropic API error (${res.status} / ${errJson.error.type}).`;
         }
       } catch {
@@ -74,10 +74,19 @@ export class AnthropicAdapter implements AIProviderAdapter {
       throw new ProviderError(this.id, 'PROVIDER_HTTP_ERROR', detail, statusCode);
     }
 
-    const data = await parseProviderJson<AnthropicResponseJson>(res, this.id);
+    const data = await parseProviderJson<AnthropicResponseJson | null>(res, this.id);
+    if (!data || typeof data !== 'object' || (data.content !== undefined && !Array.isArray(data.content))) {
+      throw new ProviderError(
+        this.id,
+        'PROVIDER_MALFORMED_RESPONSE',
+        'Received a malformed response payload from anthropic.',
+        502
+      );
+    }
+
     const text = data.content
-      ?.filter((block) => block.type === 'text')
-      .map((block) => block.text ?? '')
+      ?.filter((block) => block && typeof block === 'object' && block.type === 'text')
+      .map((block) => (typeof block.text === 'string' ? block.text : ''))
       .join('')
       .trim();
 

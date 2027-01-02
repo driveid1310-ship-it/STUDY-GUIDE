@@ -77,7 +77,7 @@ export const DEMO_SAMPLES: DemoSample[] = [
   {
     id: 'mcq-bio',
     mode: 'mcq',
-    subject: 'Biology (NEET)',
+    subject: 'Biology',
     title: 'Site of ATP synthesis',
     prompt: `Which organelle is primarily responsible for oxidative phosphorylation and ATP synthesis in eukaryotic cells?
 
@@ -244,7 +244,7 @@ D) Insertion Sort`,
 export const SUBJECT_GROUPS = [
   {
     category: 'Pre-Med & Life Sciences',
-    items: ['Biology (NEET)', 'Human Physiology', 'Genetics & Evolution', 'Cell Biology', 'Biochemistry'],
+    items: ['Biology', 'Human Physiology', 'Genetics & Evolution', 'Cell Biology', 'Biochemistry'],
   },
   {
     category: 'Physical Sciences',

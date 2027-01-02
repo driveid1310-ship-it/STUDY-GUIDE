@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "OCRYX Ghost Mode — Compact floating Windows desktop AI assistant",
+  "author": "OCRYX",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev:renderer": "vite",

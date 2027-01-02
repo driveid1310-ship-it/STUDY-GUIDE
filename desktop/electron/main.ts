@@ -247,6 +247,23 @@ function createWindow(): void {
     void mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
   }
 
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (isSafeHttpUrl(url)) {
+      void shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+
+  mainWindow.webContents.on('will-navigate', (event, targetUrl) => {
+    const allowedDev = devUrl && isSafeHttpUrl(devUrl) && targetUrl.startsWith(devUrl);
+    if (!targetUrl.startsWith('file://') && !allowedDev) {
+      event.preventDefault();
+      if (isSafeHttpUrl(targetUrl)) {
+        void shell.openExternal(targetUrl);
+      }
+    }
+  });
+
   mainWindow.once('ready-to-show', () => {
     mainWindow?.show();
   });
@@ -328,39 +345,44 @@ if (!gotLock) {
       encryptionAvailable: safeStorage.isEncryptionAvailable(),
     }));
 
-    ipcMain.handle('ghost:update-settings', (_event, partial: Partial<GhostSettings>) => {
-      if (typeof partial.alwaysOnTop === 'boolean') {
-        settings.alwaysOnTop = partial.alwaysOnTop;
+    ipcMain.handle('ghost:update-settings', (_event, partial: unknown) => {
+      if (!partial || typeof partial !== 'object' || Array.isArray(partial)) {
+        return { settings, shortcutWarnings };
+      }
+      const patch = partial as Partial<GhostSettings>;
+
+      if (typeof patch.alwaysOnTop === 'boolean') {
+        settings.alwaysOnTop = patch.alwaysOnTop;
         mainWindow?.setAlwaysOnTop(settings.alwaysOnTop);
       }
-      if (typeof partial.opacity === 'number') {
-        settings.opacity = clamp(partial.opacity, 0.55, 1);
+      if (typeof patch.opacity === 'number' && Number.isFinite(patch.opacity)) {
+        settings.opacity = clamp(patch.opacity, 0.55, 1);
         mainWindow?.setOpacity(settings.opacity);
       }
-      if (typeof partial.launchOnStartup === 'boolean') {
-        settings.launchOnStartup = partial.launchOnStartup;
+      if (typeof patch.launchOnStartup === 'boolean') {
+        settings.launchOnStartup = patch.launchOnStartup;
         app.setLoginItemSettings({ openAtLogin: settings.launchOnStartup });
       }
-      if (partial.mode && ['smart', 'explanation', 'mcq', 'code'].includes(partial.mode)) {
-        settings.mode = partial.mode;
+      if (patch.mode && ['smart', 'explanation', 'mcq', 'code'].includes(patch.mode)) {
+        settings.mode = patch.mode;
       }
-      if (partial.provider && ['gemini', 'openai', 'anthropic'].includes(partial.provider)) {
-        settings.provider = partial.provider;
+      if (patch.provider && ['gemini', 'openai', 'anthropic'].includes(patch.provider)) {
+        settings.provider = patch.provider;
       }
-      if (typeof partial.backendUrl === 'string' && isSafeHttpUrl(partial.backendUrl)) {
-        settings.backendUrl = partial.backendUrl.replace(/\/+$/, '');
+      if (typeof patch.backendUrl === 'string' && isSafeHttpUrl(patch.backendUrl)) {
+        settings.backendUrl = patch.backendUrl.replace(/\/+$/, '');
       }
-      if (typeof partial.webAppUrl === 'string' && isSafeHttpUrl(partial.webAppUrl)) {
-        settings.webAppUrl = partial.webAppUrl.replace(/\/+$/, '');
+      if (typeof patch.webAppUrl === 'string' && isSafeHttpUrl(patch.webAppUrl)) {
+        settings.webAppUrl = patch.webAppUrl.replace(/\/+$/, '');
       }
 
       let shortcutsChanged = false;
-      if (typeof partial.toggleShortcut === 'string') {
-        settings.toggleShortcut = partial.toggleShortcut.trim();
+      if (typeof patch.toggleShortcut === 'string') {
+        settings.toggleShortcut = patch.toggleShortcut.trim();
         shortcutsChanged = true;
       }
-      if (typeof partial.focusShortcut === 'string') {
-        settings.focusShortcut = partial.focusShortcut.trim();
+      if (typeof patch.focusShortcut === 'string') {
+        settings.focusShortcut = patch.focusShortcut.trim();
         shortcutsChanged = true;
       }
       if (shortcutsChanged) {

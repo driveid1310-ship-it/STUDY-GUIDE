@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { generateOpaqueToken, hashToken } from '../crypto.js';
+import { logger } from '../logger.js';
 import type { ProviderId } from '../types.js';
 import type {
   EncryptedPayload,
@@ -96,14 +97,22 @@ export class PostgresOcryxRepository implements OcryxRepository {
 
   constructor(connectionStringOrPool: string | PgPoolLike) {
     if (typeof connectionStringOrPool === 'string') {
-      this.pool = new Pool({
+      const createdPool = new Pool({
         connectionString: connectionStringOrPool,
         ssl: resolvePgSslConfig(connectionStringOrPool),
         // Sized conservatively for Neon Free pooled connections & scale-to-zero cold starts
         max: 5,
         idleTimeoutMillis: 30_000,
         connectionTimeoutMillis: 15_000,
-      }) as unknown as PgPoolLike;
+      });
+      // Prevent idle TCP disconnects (e.g. Neon scale-to-zero after 5m) from crashing Node.js.
+      // Never log connection strings, credentials, or raw error objects.
+      createdPool.on('error', (err) => {
+        logger.warn('postgres_idle_client_error', {
+          errorType: err instanceof Error ? err.name : 'PoolError',
+        });
+      });
+      this.pool = createdPool as unknown as PgPoolLike;
     } else {
       this.pool = connectionStringOrPool;
     }

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../src/config.js';
-import { decryptSecret, encryptSecret } from '../src/crypto.js';
+import { decryptSecret, decryptSecretWithFallback, encryptSecret } from '../src/crypto.js';
 import { OcryxDatabase } from '../src/db.js';
 import { createRepository } from '../src/db/factory.js';
 import {
@@ -189,10 +189,13 @@ describe('OCRYX Phase 8.1 — PostgreSQL Adapter, Factory & Migration Contract',
 // Live PostgreSQL integration suite — runs ONLY when TEST_DATABASE_URL points to a real test DB/branch.
 const testDbUrl = process.env.TEST_DATABASE_URL?.trim();
 describe.skipIf(!testDbUrl)('OCRYX Phase 8.1 — Live PostgreSQL Integration', () => {
-  it('connects, migrates, isolates accounts, encrypts BYOK keys, handles optimistic locking, and prunes sessions', async () => {
+  it('connects, migrates idempotently, isolates accounts, rotates keys, handles optimistic locking, prunes expired sessions, and cleans up', async () => {
     const repo = new PostgresOcryxRepository(testDbUrl!);
-    const key = crypto.randomBytes(32);
+    const oldKey = crypto.randomBytes(32);
+    const newKey = crypto.randomBytes(32);
     try {
+      await repo.init();
+      // Repeatable migration check
       await repo.init();
       expect((await repo.healthCheck()).ok).toBe(true);
 
@@ -211,13 +214,21 @@ describe.skipIf(!testDbUrl)('OCRYX Phase 8.1 — Live PostgreSQL Integration', (
       expect((await repo.getSessionWithUser(sess.rawToken))?.user.id).toBe(u1.user.id);
       expect(await repo.refreshSession(sess.rawToken, 120_000)).toBeTruthy();
 
-      const enc = encryptSecret('sk-live-pg-test-9999', key);
+      // Expired session pruning
+      const expired = await repo.createSession(u2.user.id, -10_000, 'pg-expired');
+      await repo.pruneExpiredSessions();
+      expect(await repo.getSessionWithUser(expired.rawToken)).toBeNull();
+
+      // Encrypted BYOK storage + key rotation fallback + account isolation
+      const enc = encryptSecret('sk-live-pg-test-9999', oldKey);
       const saved = await repo.upsertUserApiKey(u1.user.id, 'openai', enc, '••••9999');
       expect(saved.settingsVersion).toBe(2);
       expect(await repo.getUserApiKey(u2.user.id, 'openai')).toBeNull();
-      expect(decryptSecret((await repo.getUserApiKey(u1.user.id, 'openai'))!.encrypted, key)).toBe(
-        'sk-live-pg-test-9999'
-      );
+      const loaded = await repo.getUserApiKey(u1.user.id, 'openai');
+      expect(decryptSecret(loaded!.encrypted, oldKey)).toBe('sk-live-pg-test-9999');
+      const rotated = decryptSecretWithFallback(loaded!.encrypted, newKey, [oldKey]);
+      expect(rotated.plaintext).toBe('sk-live-pg-test-9999');
+      expect(rotated.usedPreviousKey).toBe(true);
 
       expect((await repo.updateDefaultProvider(u1.user.id, 'gemini', 1)).ok).toBe(false);
       expect((await repo.updateDefaultProvider(u1.user.id, 'anthropic', 2)).ok).toBe(true);

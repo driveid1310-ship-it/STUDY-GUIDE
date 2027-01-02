@@ -1,0 +1,218 @@
+/* Cinematic Skull-O Intro — restrained, GPU-composited pure CSS sequence. */
+
+.ocryx-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #090909;
+  overflow: hidden;
+  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ocryx-intro.is-exiting {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ocryx-intro-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(120, 0, 20, 0.22) 0%,
+    rgba(66, 18, 27, 0.08) 28%,
+    rgba(9, 9, 9, 0) 62%
+  );
+  opacity: 0;
+  animation: ocryx-ambient 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+  pointer-events: none;
+}
+
+.ocryx-intro-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+}
+
+.ocryx-intro-emblem {
+  width: min(240px, 56vw);
+  height: min(240px, 56vw);
+  display: block;
+  transform: scale(0.94);
+  animation: ocryx-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+
+.ocryx-intro-trace {
+  stroke-dasharray: 640;
+  stroke-dashoffset: 640;
+  opacity: 0;
+  animation: ocryx-trace-ring 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+}
+
+.ocryx-intro-ring {
+  opacity: 0;
+  animation: ocryx-fade-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+}
+
+.ocryx-intro-face {
+  opacity: 0;
+  transform-origin: 100px 105px;
+  transform: scale(0.96);
+  animation: ocryx-skull-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.02s forwards;
+}
+
+.ocryx-intro-eyes {
+  opacity: 0;
+  animation: ocryx-eyes-ignite 0.72s cubic-bezier(0.22, 1, 0.36, 1) 1.5s forwards;
+}
+
+.ocryx-intro-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: ocryx-wordmark-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.92s forwards;
+}
+
+.ocryx-intro-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5.2vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  padding-left: 0.26em;
+  line-height: 1;
+  color: #f2eeee;
+  margin: 0;
+}
+
+.ocryx-intro-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a6a0a0;
+}
+
+.ocryx-intro-skip {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10000;
+  padding: 9px 16px;
+  background: rgba(21, 21, 21, 0.9);
+  border: 1px solid #30272a;
+  color: #f2eeee;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.ocryx-intro-skip:hover {
+  border-color: #d7263d;
+  background: #201215;
+}
+
+.ocryx-intro-skip:focus-visible {
+  outline: 2px solid #d7263d;
+  outline-offset: 2px;
+}
+
+@keyframes ocryx-trace-ring {
+  0% {
+    stroke-dashoffset: 640;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.2;
+  }
+}
+
+@keyframes ocryx-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ocryx-skull-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ocryx-eyes-ignite {
+  0% {
+    opacity: 0;
+    filter: brightness(0.8);
+  }
+  65% {
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1.1);
+  }
+}
+
+@keyframes ocryx-settle {
+  0% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ocryx-ambient {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ocryx-wordmark-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocryx-intro {
+    display: none !important;
+  }
+}

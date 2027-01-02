@@ -157,11 +157,33 @@ export class FloatingAssistant {
     header.className = 'sg-header';
     const brand = document.createElement('div');
     brand.className = 'sg-brand';
-    const dot = document.createElement('span');
-    dot.className = 'sg-dot';
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const logo = document.createElementNS(svgNS, 'svg');
+    logo.setAttribute('width', '18');
+    logo.setAttribute('height', '18');
+    logo.setAttribute('viewBox', '0 0 200 200');
+    logo.setAttribute('fill', 'none');
+    logo.setAttribute('aria-hidden', 'true');
+    const outerPath = document.createElementNS(svgNS, 'path');
+    outerPath.setAttribute('fill-rule', 'evenodd');
+    outerPath.setAttribute('clip-rule', 'evenodd');
+    outerPath.setAttribute('fill', '#B00020');
+    outerPath.setAttribute(
+      'd',
+      'M100 22C139 22 170 49 175 84L191 91L174 98C169 135 144 160 112 167L107 187L103 166C134 159 156 135 160 100C148 109 136 112 124 112C129 98 140 86 154 78C147 49 126 32 100 32C74 32 53 49 46 78C60 86 71 98 76 112C64 112 52 109 40 100C44 135 66 159 97 166L93 187L88 167C56 160 31 135 26 98L9 91L25 84C30 49 61 22 100 22Z'
+    );
+    const facePath = document.createElementNS(svgNS, 'path');
+    facePath.setAttribute('fill-rule', 'evenodd');
+    facePath.setAttribute('clip-rule', 'evenodd');
+    facePath.setAttribute('fill', '#D7263D');
+    facePath.setAttribute(
+      'd',
+      'M62 46C52 60 51 77 61 91C71 98 84 100 94 107C95 96 92 84 82 77C68 68 61 56 62 46ZM138 46C139 56 132 68 118 77C108 84 105 96 106 107C116 100 129 98 139 91C149 77 148 60 138 46ZM42 94C56 101 72 106 88 114L95 117L100 112L105 117L112 114C128 106 144 101 158 94C146 109 132 116 117 120C135 123 144 136 138 151C135 157 128 162 121 164C129 152 129 138 121 130C116 126 109 128 107 136L106 154L103 139L100 176L97 139L94 154L93 136C91 128 84 126 79 130C71 138 71 152 79 164C72 162 65 157 62 151C56 136 65 123 83 120C68 116 54 109 42 94ZM100 118L91 137Q100 132 109 137Z'
+    );
+    logo.append(outerPath, facePath);
     const title = document.createElement('span');
     title.textContent = 'OCRYX';
-    brand.append(dot, title);
+    brand.append(logo, title);
 
     const actions = document.createElement('div');
     actions.className = 'sg-header-actions';

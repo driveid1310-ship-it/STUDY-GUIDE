@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BrandMark } from '../components/BrandMark';
 import { ImagePicker } from '../components/ImagePicker';
 import { ModeSelector } from '../components/ModeSelector';
 import { ResponseView } from '../components/ResponseView';
@@ -194,7 +195,7 @@ export function Popup() {
       <div className="sg-popup">
         <header className="sg-header">
           <div className="sg-brand">
-            <span className="sg-brand-dot" style={{ background: '#9AA7B2' }} />
+            <BrandMark size={20} muted />
             <span className="sg-brand-name">OCRYX</span>
           </div>
           <button
@@ -232,7 +233,7 @@ export function Popup() {
     <div className="sg-popup">
       <header className="sg-header">
         <div className="sg-brand">
-          <span className="sg-brand-dot" />
+          <BrandMark size={20} />
           <span className="sg-brand-name">OCRYX</span>
           <span
             className={`sg-status-pill ${health === 'ok' ? 'ok' : health === 'error' ? 'err' : ''}`}

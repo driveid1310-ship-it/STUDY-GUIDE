@@ -1,3 +1,4 @@
+import { CinematicIntro } from './components/CinematicIntro';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { AuthProvider } from './lib/auth';
@@ -51,6 +52,7 @@ function AppRoutes() {
 
   return (
     <div className="page-shell">
+      <CinematicIntro />
       <Navbar />
       <main id="main-content">{page}</main>
       <Footer />

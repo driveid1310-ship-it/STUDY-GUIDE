@@ -1,0 +1,2 @@
+# Cloudflare Pages SPA fallback — preserves deep links (/app, /settings, /features, etc.)
+/*    /index.html   200

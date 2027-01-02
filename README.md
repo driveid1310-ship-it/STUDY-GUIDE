@@ -84,4 +84,8 @@ npm run build         # Production builds for backend, extension, and website
 - [API.md](./API.md) — Backend endpoints, request/response schemas, and error codes
 - [SETUP.md](./SETUP.md) — Detailed local setup and Chrome extension loading instructions
 - [DEPLOYMENT.md](./DEPLOYMENT.md) — Backend HTTPS, extension packaging, and website deployment
+- [Cloudflare Architecture](./docs/infrastructure/cloudflare-architecture.md) — Target Cloudflare Pages + Workers + D1 architecture (₹0 budget)
+- [Cloudflare Migration Runbook](./docs/infrastructure/cloudflare-migration.md) — Step-by-step migration, D1 setup, and SQLite export/import
+- [Free-Tier Audit](./docs/infrastructure/free-tier-audit.md) — Verified Cloudflare Free limits and ₹0 compliance
+- [Rollback Procedure](./docs/infrastructure/rollback.md) — Safe rollback to legacy Render + Vercel configs
 - [CHANGELOG.md](./CHANGELOG.md) — Version history

@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { AppConfig } from '../config.js';
-import type { OcryxDatabase, UserRecord } from '../db.js';
+import type { OcryxRepository, UserRecord } from '../db/repository.js';
 
 export const SESSION_COOKIE_NAME = 'ocryx_session';
 export const ACCOUNTS_COOKIE_NAME = 'ocryx_accounts';
@@ -115,17 +115,21 @@ export function setAccountsCookie(
   res.append('Set-Cookie', parts.join('; '));
 }
 
-export function createOptionalAuth(db: OcryxDatabase) {
-  return (req: Request, _res: Response, next: NextFunction): void => {
-    const token = extractSessionToken(req);
-    if (token) {
-      const session = db.getSessionWithUser(token);
-      if (session) {
-        (req as AuthenticatedRequest).user = session.user;
-        (req as AuthenticatedRequest).sessionToken = token;
+export function createOptionalAuth(repo: OcryxRepository) {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const token = extractSessionToken(req);
+      if (token) {
+        const session = await repo.getSessionWithUser(token);
+        if (session) {
+          (req as AuthenticatedRequest).user = session.user;
+          (req as AuthenticatedRequest).sessionToken = token;
+        }
       }
+      next();
+    } catch (err) {
+      next(err);
     }
-    next();
   };
 }
 

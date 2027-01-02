@@ -1,26 +1,25 @@
-# Render Blueprint for OCRYX Backend API (do NOT deploy without authorization)
-# IMPORTANT: Persistent disks on Render require the `starter` plan or higher.
-# Do NOT use /tmp for DATABASE_PATH in production — /tmp is wiped on restart/redeploy.
+# Render Blueprint for OCRYX Backend API — Free Plan (₹0 budget)
+# Uses external PostgreSQL (e.g. Neon Free tier) via DATABASE_URL secret so no paid persistent disk is required.
+# Local development continues to use SQLite (DATABASE_PATH) when DATABASE_URL is unset.
+# Do NOT deploy or set secrets without explicit authorization.
 services:
   - type: web
     name: ocryx-api
     runtime: node
-    plan: starter
+    plan: free
     region: oregon
     buildCommand: npm ci && npm run build --workspace=backend
     startCommand: npm run start --workspace=backend
     healthCheckPath: /api/health
-    disk:
-      name: ocryx-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: "8787"
-      - key: DATABASE_PATH
-        value: /var/data/ocryx.sqlite
+      # External persistent PostgreSQL connection string (e.g. Neon Free pooled URL, SSL required).
+      # NEVER commit this value.
+      - key: DATABASE_URL
+        sync: false
       - key: ENCRYPTION_MASTER_KEY
         sync: false
       - key: ENCRYPTION_PREVIOUS_KEYS

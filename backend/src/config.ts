@@ -18,6 +18,7 @@ export interface AppConfig {
   maxImageBytes: number;
   allowByok: boolean;
   databasePath: string;
+  databaseUrl?: string;
   encryptionMasterKey: Buffer;
   previousEncryptionKeys: Buffer[];
   sessionTtlMs: number;
@@ -117,6 +118,7 @@ export function loadConfig(): AppConfig {
     maxImageBytes: parseIntEnv('MAX_IMAGE_BYTES', 4 * 1024 * 1024, 1024, 10 * 1024 * 1024),
     allowByok: (process.env.ALLOW_BYOK ?? 'true').toLowerCase() !== 'false',
     databasePath: process.env.DATABASE_PATH?.trim() || './data/ocryx.sqlite',
+    databaseUrl: process.env.DATABASE_URL?.trim() || undefined,
     encryptionMasterKey: resolveEncryptionKey(nodeEnv),
     previousEncryptionKeys: parsePreviousEncryptionKeys(),
     sessionTtlMs: parseIntEnv('SESSION_TTL_DAYS', 14, 1, 90) * 24 * 60 * 60 * 1000,

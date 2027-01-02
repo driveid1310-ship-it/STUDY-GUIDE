@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { AppConfig } from '../config.js';
 import { decryptSecretWithFallback, encryptSecret, maskApiKey } from '../crypto.js';
-import type { OcryxDatabase } from '../db.js';
+import type { OcryxRepository } from '../db/repository.js';
 import { logger } from '../logger.js';
 import { type AuthenticatedRequest, requireAuth } from '../middleware/auth.js';
 import type { ProviderRegistry } from '../providers/index.js';
@@ -45,7 +45,7 @@ const preferencesSchema = z.object({
 
 export function createSettingsRouter(
   config: AppConfig,
-  db: OcryxDatabase,
+  db: OcryxRepository,
   registry: ProviderRegistry
 ): Router {
   const router = Router();
@@ -57,9 +57,9 @@ export function createSettingsRouter(
    * Returns synced provider preferences & connection metadata.
    * NEVER returns raw or decrypted API keys.
    */
-  router.get('/settings', (req, res) => {
+  router.get('/settings', async (req, res) => {
     const user = (req as AuthenticatedRequest).user!;
-    const savedKeys = db.listUserApiKeys(user.id);
+    const savedKeys = await db.listUserApiKeys(user.id);
     const keyMap = new Map(savedKeys.map((k) => [k.provider, k]));
 
     const providers = (['gemini', 'openai', 'anthropic'] as ProviderId[]).map((id) => {
@@ -92,7 +92,7 @@ export function createSettingsRouter(
    * Encrypts and stores (or rotates) a user's API key for the given provider.
    * Never logs or echoes the plaintext key.
    */
-  router.put('/settings/keys/:provider', (req, res) => {
+  router.put('/settings/keys/:provider', async (req, res) => {
     const user = (req as AuthenticatedRequest).user!;
     const providerParsed = providerParamSchema.safeParse(req.params.provider);
     if (!providerParsed.success) {
@@ -117,7 +117,7 @@ export function createSettingsRouter(
     const encrypted = encryptSecret(bodyParsed.data.apiKey, config.encryptionMasterKey);
     const keyHint = maskApiKey(bodyParsed.data.apiKey);
 
-    const { meta, settingsVersion } = db.upsertUserApiKey(
+    const { meta, settingsVersion } = await db.upsertUserApiKey(
       user.id,
       provider,
       encrypted,
@@ -138,7 +138,7 @@ export function createSettingsRouter(
     });
   });
 
-  router.delete('/settings/keys/:provider', (req, res) => {
+  router.delete('/settings/keys/:provider', async (req, res) => {
     const user = (req as AuthenticatedRequest).user!;
     const providerParsed = providerParamSchema.safeParse(req.params.provider);
     if (!providerParsed.success) {
@@ -149,7 +149,7 @@ export function createSettingsRouter(
     }
 
     const provider = providerParsed.data;
-    const { deleted, settingsVersion } = db.deleteUserApiKey(user.id, provider);
+    const { deleted, settingsVersion } = await db.deleteUserApiKey(user.id, provider);
     logger.info('user_api_key_removed', { userId: user.id, provider, deleted });
 
     res.json({
@@ -175,7 +175,7 @@ export function createSettingsRouter(
     }
 
     const provider = providerParsed.data;
-    const saved = db.getUserApiKey(user.id, provider);
+    const saved = await db.getUserApiKey(user.id, provider);
     if (!saved) {
       res.status(404).json({
         error: {
@@ -217,7 +217,7 @@ export function createSettingsRouter(
       });
 
       const latencyMs = Date.now() - startedAt;
-      const updated = db.updateUserApiKeyStatus(user.id, provider, 'connected');
+      const updated = await db.updateUserApiKeyStatus(user.id, provider, 'connected');
       logger.info('user_api_key_tested', { userId: user.id, provider, status: 'connected', latencyMs });
 
       res.json({
@@ -232,7 +232,7 @@ export function createSettingsRouter(
       const latencyMs = Date.now() - startedAt;
       const isAuthErr = err instanceof ProviderError && err.statusCode === 401;
       const nextStatus = isAuthErr ? 'invalid' : saved.status;
-      const updated = db.updateUserApiKeyStatus(user.id, provider, nextStatus);
+      const updated = await db.updateUserApiKeyStatus(user.id, provider, nextStatus);
       const message =
         err instanceof ProviderError
           ? err.message
@@ -259,7 +259,7 @@ export function createSettingsRouter(
   /**
    * Updates synced user preferences (defaultProvider) with optimistic concurrency control.
    */
-  router.patch('/settings/preferences', (req, res) => {
+  router.patch('/settings/preferences', async (req, res) => {
     const user = (req as AuthenticatedRequest).user!;
     const parsed = preferencesSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -272,7 +272,7 @@ export function createSettingsRouter(
       return;
     }
 
-    const result = db.updateDefaultProvider(
+    const result = await db.updateDefaultProvider(
       user.id,
       parsed.data.defaultProvider,
       parsed.data.expectedVersion

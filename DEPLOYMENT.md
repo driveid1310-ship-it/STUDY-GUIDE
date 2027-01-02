@@ -8,7 +8,7 @@ Deploy `backend/` to any Node.js `>= 20` HTTPS host (e.g., Cloud Run, Railway, R
 
 Ready-to-use deployment artifacts included in this repo:
 - **Docker:** `backend/Dockerfile` (multi-stage Node.js 22 Alpine, non-root `node` user, built-in `/api/health` `HEALTHCHECK`) + `backend/.dockerignore`.
-- **Render Blueprint:** `render.yaml` at the repository root (all secrets marked `sync: false`).
+- **Render Blueprint:** `render.yaml` at the repository root (`plan: free`, external PostgreSQL via `DATABASE_URL` secret, zero paid persistent disks; all secrets marked `sync: false`). See [docs/infrastructure/database-production.md](./docs/infrastructure/database-production.md) for Neon PostgreSQL Free setup, migrations, backup, and rollback.
 
 Build & start commands:
 ```bash

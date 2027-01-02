@@ -4,13 +4,23 @@ import type { ProviderId } from '../types.js';
 
 export type { KeyConnectionStatus, SessionWithUser, StoredKeyMeta, StoredKeyRow, UserRecord, EncryptedPayload };
 
+export type DatabaseDialect = 'sqlite' | 'postgres' | 'd1';
+
 /**
- * Runtime-agnostic async repository interface shared between Node.js (`node:sqlite`)
- * and Cloudflare Workers (`D1Database`).
+ * Runtime-agnostic async repository interface shared across:
+ *   - Local SQLite (`node:sqlite` via `SqliteOcryxRepository`)
+ *   - Render / Neon PostgreSQL (`pg` via `PostgresOcryxRepository`)
+ *   - Cloudflare Workers D1 (`D1OcryxRepository`, preserved optional path)
  *
  * Zero-history invariant: no methods exist for storing prompts, answers, or images.
  */
 export interface OcryxRepository {
+  readonly dialect?: DatabaseDialect;
+
+  init?(): Promise<void>;
+  healthCheck?(): Promise<{ ok: boolean; dialect: DatabaseDialect }>;
+  close?(): Promise<void>;
+
   upsertGoogleUser(input: {
     googleSub: string;
     email: string;

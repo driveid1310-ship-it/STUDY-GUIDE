@@ -28,56 +28,55 @@ export function InteractiveDemo() {
   };
 
   return (
-    <div className="demo-frame">
-      <div className="demo-topbar">
-        <ModeTabs value={mode} onChange={handleModeChange} ariaLabel="Interactive demonstration mode" />
-        <span className="tag-pill tag-pill-warn">Static Sample Preview</span>
+    <div className="oc-demo-shell">
+      <div className="oc-demo-bar">
+        <ModeTabs value={mode} onChange={handleModeChange} ariaLabel="Interactive sample mode" />
+        <span className="oc-demo-note-badge">Static sample preview</span>
       </div>
 
-      <div className="demo-body">
-        <div className="demo-pane demo-pane-left">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span className="micro-label micro-label-red">Select Prompt</span>
-            <p style={{ fontSize: 13.5 }}>{modeMeta?.tagline} {modeMeta?.outputStyle}.</p>
-          </div>
+      <div className="oc-demo-grid">
+        <div className="oc-demo-col oc-demo-col-left">
+          <p className="oc-section-copy" style={{ fontSize: 13.5 }}>
+            {modeMeta?.tagline} {modeMeta?.outputStyle}.
+          </p>
 
-          <div className="sample-list">
+          <div className="oc-demo-samples" role="group" aria-label="Sample questions">
             {samplesForMode.map((s) => (
               <button
                 key={s.id}
                 type="button"
-                className={`sample-btn${activeSample?.id === s.id ? ' active' : ''}`}
+                className={`oc-demo-sample${activeSample?.id === s.id ? ' active' : ''}`}
+                aria-pressed={activeSample?.id === s.id}
                 onClick={() => setSelectedId(s.id)}
               >
-                <span className="sample-label">{s.subject}</span>
-                {s.title}
+                <span className="oc-demo-sample-meta">{s.subject}</span>
+                <span>{s.title}</span>
               </button>
             ))}
           </div>
 
           {activeSample && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span className="micro-label">Input Payload</span>
-              <div className="demo-prompt-box">{activeSample.prompt}</div>
+            <div className="oc-demo-prompt" aria-label="Sample input prompt">
+              {activeSample.prompt}
             </div>
           )}
         </div>
 
-        <div className="demo-pane">
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingBottom: 14, borderBottom: '1px solid var(--border-primary)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span className="tag-pill tag-pill-red">{modeMeta?.label}</span>
+        <div className="oc-demo-col">
+          <div className="oc-demo-output-head">
+            <div className="oc-demo-output-meta">
+              <span>{modeMeta?.label}</span>
               {activeSample?.detectedType && (
-                <span className="tag-pill">Detected: {activeSample.detectedType}</span>
+                <span className="oc-demo-detected">Detected: {activeSample.detectedType}</span>
               )}
             </div>
             <Link to="/app" className="btn btn-secondary btn-sm">
-              Open Live /app →
+              Try in /app
             </Link>
           </div>
 
           {activeSample && (
-            <div style={{ flex: 1 }}>
+            <div>
               <MarkdownView
                 content={activeSample.response}
                 isMcq={mode === 'mcq' || activeSample.detectedType === 'mcq'}
@@ -86,12 +85,9 @@ export function InteractiveDemo() {
           )}
 
           {activeSample && (
-            <div className="callout" style={{ fontSize: 13, padding: '12px 16px' }}>
-              {activeSample.note} Open{' '}
-              <Link to="/app" style={{ color: 'var(--red-bright)', textDecoration: 'underline', textUnderlineOffset: 3 }}>
-                /app
-              </Link>{' '}
-              for real backend inference.
+            <div className="oc-demo-footnote">
+              {activeSample.note} Open <Link to="/app">/app</Link> to run real requests with your
+              connected AI provider.
             </div>
           )}
         </div>

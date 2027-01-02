@@ -41,7 +41,7 @@
   <!-- Headline -->
   <text x="92" y="294" fill="#F2EEEE" font-family="Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="1">SMART AI</text>
   <text x="92" y="376" fill="#D7263D" font-family="Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="1">ON DEMAND</text>
-  <text x="92" y="438" fill="#A6A0A0" font-family="Arial, sans-serif" font-size="21">Think. Create. Code. Solve. One AI workspace across web, desktop and Chrome.</text>
+  <text x="92" y="438" fill="#A6A0A0" font-family="Arial, sans-serif" font-size="22">Think. Create. Code. Solve. Web, desktop, and Chrome.</text>
 
   <!-- Mode Strip -->
   <rect x="92" y="486" width="132" height="42" fill="#B00020"/>

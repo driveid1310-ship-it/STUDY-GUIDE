@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BrandMark } from '../components/BrandMark';
 import {
   type ExtensionAuthUser,
   type ExtensionSettingsResponse,
@@ -129,7 +130,7 @@ export function Options() {
     <div className="sg-options">
       <header className="sg-opt-header">
         <div className="sg-opt-brand">
-          <span className="sg-opt-dot" />
+          <BrandMark size={32} />
           <div>
             <h1>OCRYX — Settings</h1>
             <p className="sg-opt-sub">Your Intelligent AI Study Companion · Privacy-first configuration</p>

@@ -41,6 +41,10 @@ export function extractSessionToken(req: Request): string | null {
   return cookieToken && cookieToken.length >= 16 ? cookieToken : null;
 }
 
+function resolveCookieSameSite(config: AppConfig): 'Lax' | 'None' {
+  return config.nodeEnv === 'production' && config.cookieSameSite === 'None' ? 'None' : 'Lax';
+}
+
 export function setSessionCookie(
   res: Response,
   token: string,
@@ -52,7 +56,7 @@ export function setSessionCookie(
     'Path=/',
     `Max-Age=${maxAgeSec}`,
     'HttpOnly',
-    'SameSite=Lax',
+    `SameSite=${resolveCookieSameSite(config)}`,
   ];
   if (config.nodeEnv === 'production') {
     parts.push('Secure');
@@ -66,7 +70,7 @@ export function clearSessionCookie(res: Response, config: AppConfig): void {
     'Path=/',
     'Max-Age=0',
     'HttpOnly',
-    'SameSite=Lax',
+    `SameSite=${resolveCookieSameSite(config)}`,
   ];
   if (config.nodeEnv === 'production') {
     parts.push('Secure');
@@ -103,7 +107,7 @@ export function setAccountsCookie(
     'Path=/',
     `Max-Age=${maxAgeSec}`,
     'HttpOnly',
-    'SameSite=Lax',
+    `SameSite=${resolveCookieSameSite(config)}`,
   ];
   if (config.nodeEnv === 'production') {
     parts.push('Secure');

@@ -335,7 +335,7 @@ export function Popup() {
 
         {!loading && !error && !result && (
           <div className="sg-empty">
-            AI-only study companion. No question history is saved.
+            Multipurpose AI workspace. No prompt history is saved.
             <br />
             Press <strong>Ctrl+Enter</strong> to submit, or <strong>Ctrl+Shift+A</strong> to toggle
             ON/OFF.

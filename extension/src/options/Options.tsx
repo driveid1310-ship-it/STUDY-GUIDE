@@ -133,7 +133,7 @@ export function Options() {
           <BrandMark size={32} />
           <div>
             <h1>OCRYX — Settings</h1>
-            <p className="sg-opt-sub">Your Intelligent AI Study Companion · Privacy-first configuration</p>
+            <p className="sg-opt-sub">Multipurpose AI Workspace · Privacy-first configuration</p>
           </div>
         </div>
         <button type="button" className="sg-btn-primary" onClick={handleSave}>

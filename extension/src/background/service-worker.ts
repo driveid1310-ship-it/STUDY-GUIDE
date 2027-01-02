@@ -1,7 +1,16 @@
 import { checkBackendHealth, solveQuestion } from '../shared/api';
 import { SessionStateManager } from '../shared/session';
 import { loadPreferences, savePreferences } from '../shared/storage';
-import type { ExtensionMessage, SessionState } from '../shared/types';
+import type { ExtensionMessage, SessionState, StudyGuidePreferences } from '../shared/types';
+
+function redactForContentScript(prefs: StudyGuidePreferences): StudyGuidePreferences {
+  return {
+    ...prefs,
+    byokKey: '',
+    authToken: '',
+    savedAccounts: [],
+  };
+}
 
 let activeSolveController: AbortController | null = null;
 
@@ -108,7 +117,12 @@ chrome.commands.onCommand.addListener(async (command) => {
   }
 });
 
-chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendResponse) => {
+  if (chrome.runtime?.id && sender.id && sender.id !== chrome.runtime.id) {
+    return false;
+  }
+  const fromContentScript = Boolean(sender.tab);
+
   (async () => {
     try {
       switch (message.type) {
@@ -133,7 +147,11 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendRe
         case 'GET_PREFERENCES': {
           const prefs = await loadPreferences();
           const state = await sessionManager.hydrate();
-          sendResponse({ ok: true, preferences: prefs, state });
+          sendResponse({
+            ok: true,
+            preferences: fromContentScript ? redactForContentScript(prefs) : prefs,
+            state,
+          });
           return;
         }
 
@@ -142,7 +160,11 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendRe
           if (typeof message.patch.enabled === 'boolean') {
             await sessionManager.setEnabled(message.patch.enabled);
           }
-          sendResponse({ ok: true, preferences: prefs, state: sessionManager.getState() });
+          sendResponse({
+            ok: true,
+            preferences: fromContentScript ? redactForContentScript(prefs) : prefs,
+            state: sessionManager.getState(),
+          });
           return;
         }
 
@@ -168,7 +190,11 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendRe
         case 'REACTIVATE_SESSION': {
           const state = await sessionManager.setEnabled(true);
           const prefs = await loadPreferences();
-          sendResponse({ ok: true, preferences: prefs, state });
+          sendResponse({
+            ok: true,
+            preferences: fromContentScript ? redactForContentScript(prefs) : prefs,
+            state,
+          });
           return;
         }
 
